@@ -286,7 +286,7 @@ button,input,select{font:inherit;color:inherit}
 .ai-btn b{display:block;font-size:15px;font-weight:900}.ai-btn small{display:block;font-size:12px;opacity:.75;font-weight:700}
 .ai-btn:disabled{opacity:.45}
 .ai-tag{display:inline-block;font-size:12px;font-weight:900;padding:1px 6px;border-radius:6px;background:#f3e3c4;color:#7a5a12;margin-right:6px}
-.ai-preview{width:100%;max-height:240px;object-fit:cover;border-radius:var(--r);margin-bottom:12px}
+.ai-preview{width:100%;height:220px;background:var(--track) center/cover no-repeat;border-radius:var(--r);margin-bottom:12px}
 .ai-loading{text-align:center;padding:24px 0;color:var(--mute);font-weight:700}
 .ai-loading .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin:0 4px;animation:aiDot 1s infinite ease-in-out}
 .ai-loading .dot:nth-child(2){animation-delay:.15s}.ai-loading .dot:nth-child(3){animation-delay:.3s}
@@ -484,7 +484,7 @@ button,input,select{font:inherit;color:inherit}
         <div class="field"><label for="aiText">吃了什麼？</label><textarea id="aiText" maxlength="300" rows="3" placeholder="例如：小碗滷肉飯＋燙青菜＋滷蛋、雞腿便當、珍奶半糖少冰"></textarea></div>
         <button class="btn" id="aiGo">估算</button>
       </div>
-      <img id="aiPreview" class="ai-preview hide" alt="">
+      <div id="aiPreview" class="ai-preview hide" role="img" aria-label="剛拍的食物照片"></div>
       <div id="aiLoading" class="ai-loading hide"><span class="dot"></span><span class="dot"></span><span class="dot"></span><p>AI 正在估算，大約 5～10 秒</p></div>
       <p class="err" id="aiErr"></p>
       <div id="aiResult" class="hide">
@@ -1796,7 +1796,7 @@ $("#aiFile").onchange = async () => {
   openAiSheet("photo");
   try {
     const dataUrl = await shrink(f);
-    $("#aiPreview").src = dataUrl; $("#aiPreview").classList.remove("hide");
+    $("#aiPreview").style.backgroundImage = `url(${dataUrl})`; $("#aiPreview").classList.remove("hide");
     await runAi({ mode:"photo", image: dataUrl.split(",")[1] });
   } catch(e) { $("#aiErr").textContent = e.message; }
 };
