@@ -278,7 +278,29 @@ button,input,select{font:inherit;color:inherit}
 .quick button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-weight:800;font-size:14px;cursor:pointer}
 .quick small{color:var(--mute);font-weight:700}
 .src-note{font-size:12px;text-align:center;margin-top:16px}
-#addSheet{z-index:20}#amtSheet,#manSheet,#aiSheet{z-index:24}
+#addSheet{z-index:20}#amtSheet,#manSheet,#aiSheet{z-index:24}#supSheet{z-index:22}
+.ws-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ws-h h3{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.link{border:0;background:none;color:var(--acc-d);font-weight:800;font-size:14px;cursor:pointer;padding:6px 0}
+.water-num{display:flex;align-items:flex-end;gap:6px;margin-bottom:8px}.water-num b{font:var(--num);font-size:34px}.water-num span{font-weight:800;color:var(--mute);margin-bottom:4px}
+.water-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.water-btns button{border:0;border-radius:12px;background:#e3eef0;color:#2f5f66;font-weight:900;font-size:15px;padding:11px 0;cursor:pointer}
+.water-btns button:active{background:#cfe2e5}
+.water-btns .undo{background:var(--bg);color:var(--mute)}.water-btns button:disabled{opacity:.4}
+.redtag{font-size:12px;font-weight:900;padding:2px 8px;border-radius:99px;background:#f6dcd5;color:var(--danger)}
+.oktag{font-size:12px;font-weight:900;padding:2px 8px;border-radius:99px;background:#e4ead9;color:#46602c}
+.sp{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.sp:first-of-type{border-top:0}
+.sp>div:first-child{flex:1;min-width:0}.sp b{font-size:15px;font-weight:800}.sp small{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.sp-slots{display:flex;gap:6px}
+.sp-slots button,.sp-pick button{min-width:44px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:14px;cursor:pointer;color:var(--mute)}
+.sp-slots button.on{background:var(--olive-d);border-color:var(--olive-d);color:#fff}
+.sp-pick{display:flex;gap:8px}.sp-pick button{flex:1}.sp-pick button.on{border-color:var(--acc);background:#fbeee6;color:var(--acc-d)}
+.sp-row{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow)}
+.sp-row div{flex:1;min-width:0}.sp-row b{font-weight:800}.sp-row small{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.sp-row button{border:0;background:none;font-weight:800;cursor:pointer;padding:6px;color:var(--acc-d)}.sp-row button.del{color:var(--danger)}
+.tabs button{position:relative}
+.tabs button.dot::after{content:"";position:absolute;top:2px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--card)}
+.week div:last-child:nth-child(odd){grid-column:span 2}
 .ai-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .ai-btn{display:flex;align-items:center;gap:10px;border:0;border-radius:16px;background:var(--fg);color:var(--card);padding:12px 14px;text-align:left;cursor:pointer}
 .ai-btn:active{opacity:.85}
@@ -387,6 +409,7 @@ button,input,select{font:inherit;color:inherit}
       <div class="stat"><span>訓練消耗</span><b id="sTrain">0</b></div>
     </div>
     <div id="todayFood"></div>
+    <div id="todayWS"></div>
     <div id="weekCard"></div>
     <div id="todayTrain"></div>
     <button class="btn start-btn" data-start>開始訓練</button>
@@ -430,6 +453,7 @@ button,input,select{font:inherit;color:inherit}
       <div class="day-nav"><button type="button" id="fdPrev" aria-label="前一天">‹</button><b id="fdLabel">今天</b><button type="button" id="fdNext" aria-label="後一天">›</button></div></div>
     <div class="card" id="fdSum"></div>
     <div id="fdMeals"></div>
+    <div id="fdWS"></div>
     <p class="muted src-note">食物營養資料：衛生福利部食品藥物管理署「食品營養成分資料集」（政府資料開放授權）</p>
   </div>
 
@@ -495,6 +519,27 @@ button,input,select{font:inherit;color:inherit}
         <div class="field" style="margin-top:14px"><label>哪一餐</label><div class="seg row" data-key="meal"><button type="button" data-v="breakfast"><b>早餐</b></button><button type="button" data-v="lunch"><b>午餐</b></button><button type="button" data-v="dinner"><b>晚餐</b></button><button type="button" data-v="snack"><b>點心</b></button></div></div>
         <button class="btn" id="aiSave">全部加入</button>
         <p class="muted" style="margin-top:12px">AI 是估算，數字跟實際會有落差。克數改了，營養會照比例一起變。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 保健品管理 -->
+  <div class="sheet hide" id="supSheet" role="dialog" aria-modal="true">
+    <div class="sheet-top">
+      <button class="icon-btn" id="supBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="sheet-title">保健品</div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="sheet-body">
+      <div id="supList"></div>
+      <div class="card">
+        <h3 id="supFormT">新增保健品</h3>
+        <div class="field"><label for="supName">名稱</label><input id="supName" maxlength="30" placeholder="例如：魚油、維他命 D、肌酸"></div>
+        <div class="field"><label for="supDose">每次吃多少</label><input id="supDose" maxlength="20" placeholder="例如：2 顆、1 包、5 g"></div>
+        <div class="field"><label>什麼時候吃（可以複選）</label><div class="sp-pick" id="supSlots"><button type="button" data-v="morning">早</button><button type="button" data-v="noon">中</button><button type="button" data-v="evening">晚</button><button type="button" data-v="bed">睡前</button></div></div>
+        <button class="btn" id="supSave">新增</button>
+        <button class="btn ghost hide" id="supCancel" style="margin-top:10px">取消修改</button>
+        <p class="err" id="supErr"></p>
       </div>
     </div>
   </div>
@@ -925,7 +970,7 @@ const restSec = () => profile.rest_seconds || 90;
 
 function afterLogin(){
   loadToday();
-  fdDay = isoDay(new Date()); loadFoodDay(); loadAiStatus();
+  fdDay = isoDay(new Date()); loadFoodDay(); loadAiStatus(); loadWS(fdDay);
   const d = loadDraft();
   if (d && d.wo) {
     wo = d.wo; restEnd = d.restEnd || 0; restTotal = d.restTotal || 0;
@@ -1343,7 +1388,10 @@ async function renderWeek(){
   let sets; try { sets = await loadAllSets(); } catch(e) { sets = []; }
   const { data: fw } = await sb.from("food_logs").select("eaten_on,protein").gte("eaten_on", isoDay(new Date(pws)));
   const foodW = fw || [];
-  if (!sets.length && !foodW.length) { $("#weekCard").innerHTML = ""; return; }
+  const { data: ww } = await sb.from("water_logs").select("day,ml").gte("day", isoDay(new Date(pws)));
+  const wDays = (a, b) => { const by = {}; (ww || []).filter(x => x.day >= isoDay(new Date(a)) && (b === Infinity || x.day < isoDay(new Date(b)))).forEach(x => by[x.day] = (by[x.day] || 0) + x.ml); return Object.values(by).filter(v => v >= waterGoal()).length; };
+  const wCur = wDays(ws, Infinity), wPrev = wDays(pws, ws);
+  if (!sets.length && !foodW.length && !(ww || []).length) { $("#weekCard").innerHTML = ""; return; }
   const pDays = (a, b) => { const by = {}; foodW.filter(x => x.eaten_on >= isoDay(new Date(a)) && (b === Infinity || x.eaten_on < isoDay(new Date(b)))).forEach(x => by[x.eaten_on] = (by[x.eaten_on] || 0) + Number(x.protein)); return Object.values(by).filter(v => v >= macroTarget()).length; };
   const pCur = pDays(ws, Infinity), pPrev = pDays(pws, ws);
   const stat = (a, b) => { const ss = sets.filter(s => s.t >= a && s.t < b); return { days: new Set(ss.map(s => new Date(s.t).toDateString())).size, vol: ss.reduce((x, s) => x + (s.w || 0) * (s.r || 0), 0) }; };
@@ -1356,7 +1404,8 @@ async function renderWeek(){
     <div><span>訓練天數</span><b>${cur.days} 天</b>${cmp(cur.days, prev.days, " 天")}</div>
     <div><span>總訓練量</span><b>${fmtShort(cur.vol)} kg</b>${cmp(cur.vol, prev.vol, " kg")}</div>
     <div><span>新紀錄</span><b>${prs} 組</b><small>${prs ? "繼續保持" : "本週還沒破"}</small></div>
-    <div><span>蛋白質達標</span><b>${pCur} 天</b>${cmp(pCur, pPrev, " 天")}</div></div></div>`;
+    <div><span>蛋白質達標</span><b>${pCur} 天</b>${cmp(pCur, pPrev, " 天")}</div>
+    <div><span>喝水達標</span><b>${wCur} 天</b>${cmp(wCur, wPrev, " 天")}</div></div></div>`;
 }
 
 // ── 課表 ──
@@ -1520,6 +1569,7 @@ async function loadFoodDay(day = fdDay){
   const list = (fl.data || []).filter(x => x.eaten_on === day);
   if (day === today) { todayFoodLogs = list; renderTodayFood(); }
   if (day === fdDay && req === fdReq) {
+    if (day !== today || !wsCache[day]) loadWS(day);
     fdLogs = list; fdPrevLogs = (fl.data || []).filter(x => x.eaten_on === prev);
     fdTrainKcal = (wk.data || []).reduce((a, w) => a + (w.kcal_watch ?? w.kcal_est ?? 0), 0);
     renderFood();
@@ -1877,6 +1927,111 @@ async function inviteChange(body){
 }
 $("#inviteAdd").onclick = async () => { const em = $("#inviteEmail").value.trim(); if (!em) return; if (await inviteChange({ add: em })) $("#inviteEmail").value = ""; };
 $("#adminList").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b && confirm(`把 ${b.dataset.rm} 移出 AI 名單？`)) inviteChange({ remove: b.dataset.rm }); });
+
+// ── 喝水＋保健品 ──
+const SLOTN = { morning:"早", noon:"中", evening:"晚", bed:"睡前" }, SLOT_ORDER = ["morning","noon","evening","bed"];
+let supps = null, wsCache = {}, supEdit = null;
+const waterGoal = () => profile.water_goal_ml || Math.round(profile.weight_kg * 35 / 50) * 50;
+async function loadSupps(){ const { data } = await sb.from("supplements").select("*").order("sort").order("created_at"); supps = data || []; }
+async function loadWS(day){
+  if (!supps) await loadSupps();
+  const [w, c] = await Promise.all([
+    sb.from("water_logs").select("id,ml,created_at").eq("day", day).order("created_at"),
+    sb.from("supplement_checks").select("supplement_id,slot").eq("day", day),
+  ]);
+  wsCache[day] = { water: w.data || [], checks: new Set((c.data || []).map(x => x.supplement_id + "|" + x.slot)) };
+  renderWS();
+}
+function pendingN(day){ const d = wsCache[day]; if (!d || !supps) return 0; let n = 0; supps.forEach(s => s.slots.forEach(sl => { if (!d.checks.has(s.id + "|" + sl)) n++; })); return n; }
+function wsHtml(day){
+  const d = wsCache[day], total = d.water.reduce((a, x) => a + x.ml, 0), goal = waterGoal(), n = pendingN(day);
+  const pct = Math.min(100, Math.round(total / goal * 100)) + "%";
+  const water = `<div class="card"><div class="ws-h"><h3>喝水${total >= goal ? ` <span class="oktag">達標</span>` : ""}</h3><button type="button" class="link" data-act="goal">目標 ${fmt(goal)} ml</button></div>
+    <div class="water-num"><b>${fmt(total)}</b><span>/ ${fmt(goal)} ml</span></div>
+    <div class="kbar"><i style="width:${pct};background:#4f8790"></i></div>
+    <div class="water-btns"><button type="button" data-ml="250">＋250</button><button type="button" data-ml="500">＋500</button><button type="button" data-ml="1000">＋1000</button><button type="button" class="undo" data-act="undo"${d.water.length ? "" : " disabled"}>− 收回</button></div></div>`;
+  const list = supps.length ? supps.map(s => `<div class="sp"><div><b>${esc(s.name)}</b>${s.dose ? `<small>每次 ${esc(s.dose)}</small>` : ""}</div><div class="sp-slots">${SLOT_ORDER.filter(sl => s.slots.includes(sl)).map(sl => `<button type="button" data-s="${s.id}" data-slot="${sl}" class="${d.checks.has(s.id + "|" + sl) ? "on" : ""}" aria-label="${esc(s.name)} ${SLOTN[sl]}">${SLOTN[sl]}</button>`).join("")}</div></div>`).join("")
+    : `<p class="muted">還沒有保健品。按右上「管理」新增，例如：魚油、每次 2 顆、早＋晚。</p>`;
+  const sup = `<div class="card"><div class="ws-h"><h3>保健品${n ? ` <span class="redtag">還有 ${n} 次沒吃</span>` : supps.length ? ` <span class="oktag">都吃了</span>` : ""}</h3><button type="button" class="link" data-act="manage">管理</button></div>${list}</div>`;
+  return water + sup;
+}
+function renderWS(){
+  const today = isoDay(new Date());
+  if (wsCache[today]) $("#todayWS").innerHTML = wsHtml(today);
+  if (wsCache[fdDay]) $("#fdWS").innerHTML = wsHtml(fdDay);
+  $('.tabs [data-go="today"]').classList.toggle("dot", pendingN(today) > 0);
+}
+async function wsClick(e, day){
+  const d = wsCache[day]; if (!d) return;
+  const ml = e.target.closest("[data-ml]"), act = e.target.closest("[data-act]"), chk = e.target.closest("[data-s]");
+  if (ml) {
+    const v = +ml.dataset.ml, tmp = { id: null, ml: v }; d.water.push(tmp); renderWS();
+    const { data, error } = await sb.from("water_logs").insert({ day, ml: v }).select("id").single();
+    if (error) { d.water = d.water.filter(x => x !== tmp); renderWS(); alert("記錄失敗：" + error.message); return; }
+    tmp.id = data.id; if (day === isoDay(new Date())) renderWeek();
+  } else if (act && act.dataset.act === "undo") {
+    const last = d.water[d.water.length - 1]; if (!last || !last.id) return;
+    d.water.pop(); renderWS();
+    const { error } = await sb.from("water_logs").delete().eq("id", last.id);
+    if (error) { d.water.push(last); renderWS(); alert("收回失敗：" + error.message); }
+  } else if (act && act.dataset.act === "goal") {
+    const v = prompt(`每天喝水目標（ml）\n空白＝用體重算（${fmt(Math.round(profile.weight_kg * 35 / 50) * 50)} ml）`, profile.water_goal_ml || "");
+    if (v === null) return;
+    const n = v.trim() ? parseInt(v, 10) : null;
+    if (n !== null && !(n >= 500 && n <= 8000)) { alert("請填 500～8000 之間的數字"); return; }
+    const { error } = await sb.from("profiles").update({ water_goal_ml: n }).eq("id", user.id);
+    if (error) { alert("儲存失敗：" + error.message); return; }
+    profile.water_goal_ml = n; renderWS(); renderWeek();
+  } else if (act && act.dataset.act === "manage") {
+    openSup();
+  } else if (chk) {
+    const key = chk.dataset.s + "|" + chk.dataset.slot, on = d.checks.has(key);
+    on ? d.checks.delete(key) : d.checks.add(key); renderWS();
+    const q = on ? sb.from("supplement_checks").delete().eq("day", day).eq("supplement_id", chk.dataset.s).eq("slot", chk.dataset.slot)
+                 : sb.from("supplement_checks").insert({ day, supplement_id: chk.dataset.s, slot: chk.dataset.slot });
+    const { error } = await q;
+    if (error) { on ? d.checks.add(key) : d.checks.delete(key); renderWS(); alert("儲存失敗：" + error.message); }
+  }
+}
+$("#todayWS").addEventListener("click", e => wsClick(e, isoDay(new Date())));
+$("#fdWS").addEventListener("click", e => wsClick(e, fdDay));
+
+// 保健品管理
+function openSup(){ resetSupForm(); renderSupList(); $("#supSheet").classList.remove("hide"); $("#supSheet").scrollTop = 0; }
+$("#supBack").onclick = () => { $("#supSheet").classList.add("hide"); renderWS(); };
+function renderSupList(){
+  $("#supList").innerHTML = supps.map(s => `<div class="sp-row"><div><b>${esc(s.name)}</b><small>${s.dose ? "每次 " + esc(s.dose) + " · " : ""}${SLOT_ORDER.filter(sl => s.slots.includes(sl)).map(sl => SLOTN[sl]).join("、")}</small></div><button type="button" data-edit="${s.id}">修改</button><button type="button" class="del" data-del="${s.id}">刪除</button></div>`).join("");
+}
+function resetSupForm(){
+  supEdit = null; $("#supName").value = ""; $("#supDose").value = ""; $("#supErr").textContent = "";
+  document.querySelectorAll("#supSlots button").forEach(b => b.classList.toggle("on", b.dataset.v === "morning"));
+  $("#supFormT").textContent = "新增保健品"; $("#supSave").textContent = "新增"; $("#supCancel").classList.add("hide");
+}
+$("#supSlots").addEventListener("click", e => { const b = e.target.closest("button"); if (b) b.classList.toggle("on"); });
+$("#supCancel").onclick = resetSupForm;
+$("#supList").addEventListener("click", async e => {
+  const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]");
+  if (ed) { const s = supps.find(x => x.id === ed.dataset.edit); supEdit = s; $("#supName").value = s.name; $("#supDose").value = s.dose;
+    document.querySelectorAll("#supSlots button").forEach(b => b.classList.toggle("on", s.slots.includes(b.dataset.v)));
+    $("#supFormT").textContent = "修改：" + s.name; $("#supSave").textContent = "儲存"; $("#supCancel").classList.remove("hide"); $("#supName").focus(); }
+  if (dl) { const s = supps.find(x => x.id === dl.dataset.del); if (!confirm(`刪除「${s.name}」？（過去打勾的紀錄也會一起刪）`)) return;
+    const { error } = await sb.from("supplements").delete().eq("id", s.id); if (error) { $("#supErr").textContent = "刪除失敗：" + error.message; return; }
+    supps = supps.filter(x => x !== s); renderSupList(); renderWS(); }
+});
+$("#supSave").onclick = async () => {
+  const name = $("#supName").value.trim(), dose = $("#supDose").value.trim();
+  const slots = [...document.querySelectorAll("#supSlots button.on")].map(b => b.dataset.v);
+  if (!name) { $("#supErr").textContent = "請填名稱"; return; }
+  if (!slots.length) { $("#supErr").textContent = "至少選一個時段"; return; }
+  $("#supSave").disabled = true;
+  const row = { name, dose, slots };
+  const { data, error } = supEdit ? await sb.from("supplements").update(row).eq("id", supEdit.id).select().single()
+                                  : await sb.from("supplements").insert({ ...row, sort: supps.length }).select().single();
+  $("#supSave").disabled = false;
+  if (error) { $("#supErr").textContent = "儲存失敗：" + error.message; return; }
+  if (supEdit) Object.assign(supEdit, data); else supps.push(data);
+  resetSupForm(); renderSupList(); renderWS();
+};
 
 async function onSession(session){
   if (!session) { user = null; profile = null; show("login"); return; }
