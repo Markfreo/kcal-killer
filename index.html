@@ -301,7 +301,13 @@ button,input,select{font:inherit;color:inherit}
 .tabs button{position:relative}
 .tabs button.dot::after{content:"";position:absolute;top:2px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--card)}
 .week div:last-child:nth-child(odd){grid-column:span 2}
-.ai-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ai-row{display:flex;gap:8px;margin-bottom:12px}
+.ai-row .ai-btn{flex:1;min-width:0;padding:12px 6px;gap:6px;flex-direction:column;text-align:center}
+.ai-row .ai-btn svg{width:24px;height:24px}
+.ai-row .ai-btn b{font-size:15px;white-space:nowrap}.ai-row .ai-btn small{white-space:nowrap}
+#scanSheet,#bcSheet{z-index:23}
+.scan-box{width:100%;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;background:#2b231c}
+.scan-box video{width:100%!important;height:100%!important;object-fit:cover}
 .ai-btn{display:flex;align-items:center;gap:10px;border:0;border-radius:16px;background:var(--fg);color:var(--card);padding:12px 14px;text-align:left;cursor:pointer}
 .ai-btn:active{opacity:.85}
 .ai-btn svg{width:26px;height:26px;stroke:var(--mustard);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -465,9 +471,10 @@ button,input,select{font:inherit;color:inherit}
       <button class="btn small ghost" id="addMan" style="background:var(--card)">手動輸入</button>
     </div>
     <div class="sheet-body">
-      <div class="ai-row hide" id="aiRow">
-        <button type="button" class="ai-btn" id="aiPhotoBtn"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>拍照估算</b><small id="aiPhotoLeft"></small></span></button>
-        <button type="button" class="ai-btn" id="aiTextBtn"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span><b>打字估算</b><small id="aiTextLeft"></small></span></button>
+      <div class="ai-row" id="aiRow">
+        <button type="button" class="ai-btn" id="scanBtn"><svg viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg><span><b>掃條碼</b><small>包裝食品</small></span></button>
+        <button type="button" class="ai-btn hide" id="aiPhotoBtn"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>拍照估算</b><small id="aiPhotoLeft"></small></span></button>
+        <button type="button" class="ai-btn hide" id="aiTextBtn"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span><b>打字估算</b><small id="aiTextLeft"></small></span></button>
         <input type="file" id="aiFile" accept="image/*" hidden>
       </div>
       <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="fdQ" type="search" placeholder="搜尋食物，例如：雞胸、白飯、茶葉蛋" autocomplete="off"></div>
@@ -492,6 +499,7 @@ button,input,select{font:inherit;color:inherit}
       <button class="btn" id="amtSave">加入</button>
       <p class="err" id="amtErr"></p>
       <button class="btn ghost danger hide" id="amtDel">刪除這筆</button>
+      <button class="btn ghost hide" id="amtReport" style="margin-top:10px">回報數字有誤</button>
       <p class="muted" id="amtPer" style="margin-top:14px"></p>
       <button class="btn ghost danger hide" id="amtDelFood" style="margin-top:14px">從「我的食物」移除</button>
     </div>
@@ -520,6 +528,56 @@ button,input,select{font:inherit;color:inherit}
         <button class="btn" id="aiSave">全部加入</button>
         <p class="muted" style="margin-top:12px">AI 是估算，數字跟實際會有落差。克數改了，營養會照比例一起變。</p>
       </div>
+    </div>
+  </div>
+
+  <!-- 掃條碼 -->
+  <div class="sheet hide" id="scanSheet" role="dialog" aria-modal="true">
+    <div class="sheet-top">
+      <button class="icon-btn" id="scanBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="sheet-title">掃條碼</div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="sheet-body">
+      <div id="scanBox" class="scan-box"></div>
+      <p class="muted" id="scanMsg" style="text-align:center;margin:10px 0">把條碼放進框框裡，會自動讀取</p>
+      <div class="invite-row"><input id="scanCode" inputmode="numeric" maxlength="14" placeholder="讀不到？手動輸入條碼數字"><button type="button" class="btn small" id="scanGo">查詢</button></div>
+      <p class="err" id="scanErr"></p>
+      <div id="scanMiss" class="card hide">
+        <h3>共用條碼表和國外資料庫都找不到</h3>
+        <p class="muted" style="margin-bottom:12px">新增一次，之後大家掃到同一個商品就查得到。</p>
+        <button class="btn" id="scanAiBtn">拍營養標示（AI 讀）</button>
+        <button class="btn ghost" id="scanManBtn" style="margin-top:10px">照營養標示手動輸入</button>
+        <input type="file" id="scanFile" accept="image/*" hidden>
+      </div>
+    </div>
+  </div>
+
+  <!-- 條碼商品手動輸入／管理員修改 -->
+  <div class="sheet hide" id="bcSheet" role="dialog" aria-modal="true">
+    <div class="sheet-top">
+      <button class="icon-btn" id="bcBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="sheet-title" id="bcTitle">新增條碼商品</div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="sheet-body">
+      <p class="muted" id="bcCodeTxt" style="margin-bottom:12px"></p>
+      <div class="field"><label for="bcName">商品名稱</label><input id="bcName" maxlength="60" placeholder="例如：義美小泡芙（巧克力）"></div>
+      <div class="two">
+        <div class="field"><label for="bcServ">每一份量</label><div class="unit-in"><input id="bcServ" type="number" inputmode="decimal"><span>g</span></div></div>
+        <div class="field"><label for="bcPack">本包裝含</label><div class="unit-in"><input id="bcPack" type="number" inputmode="decimal"><span>份</span></div></div>
+      </div>
+      <p class="muted" style="margin:-6px 0 12px">下面填「每份」的數字。標示只有每 100 公克的話，每一份量填 100。</p>
+      <div class="two">
+        <div class="field"><label for="bcKcal">熱量</label><div class="unit-in"><input id="bcKcal" type="number" inputmode="decimal"><span>大卡</span></div></div>
+        <div class="field"><label for="bcP">蛋白質</label><div class="unit-in"><input id="bcP" type="number" inputmode="decimal"><span>g</span></div></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="bcC">碳水化合物</label><div class="unit-in"><input id="bcC" type="number" inputmode="decimal"><span>g</span></div></div>
+        <div class="field"><label for="bcF">脂肪</label><div class="unit-in"><input id="bcF" type="number" inputmode="decimal"><span>g</span></div></div>
+      </div>
+      <button class="btn" id="bcSave">存進共用條碼表</button>
+      <p class="err" id="bcErr"></p>
     </div>
   </div>
 
@@ -595,6 +653,7 @@ button,input,select{font:inherit;color:inherit}
     <div class="card hide" id="adminCard">
       <h3>管理區（只有你看得到）</h3>
       <div id="adminUsage" class="muted"></div>
+      <div id="adminReports"></div>
       <div class="kv" style="margin-top:6px"><span>AI 邀請名單</span><b id="adminCount"></b></div>
       <div id="adminList"></div>
       <div class="invite-row"><input id="inviteEmail" type="email" placeholder="朋友的 Google Email" autocomplete="off"><button type="button" class="btn small" id="inviteAdd">加入</button></div>
@@ -1522,7 +1581,10 @@ function loadFoods(){
   }).catch(e => { foodsP = null; throw e; }));
 }
 const cfObj = r => ({ ref:"c:"+r.id, kind:"c", id:r.id, name:r.name, serving:r.serving, kcal:Number(r.kcal), p:Number(r.protein), c:Number(r.carbs), f:Number(r.fat) });
-const getFood = ref => ref && (ref.startsWith("t:") || ref.startsWith("e:")) ? FOODMAP[ref] : (customFoods || []).find(x => x.ref === ref);
+let BCMAP = {};
+const BC_SRC = { off:"資料來自 Open Food Facts", ai:"AI 讀營養標示", manual:"使用者照標示輸入", admin:"Frank 校正過" };
+const bcObj = r => { const x = { ref:"b:" + r.code, kind:"b", code:r.code, name:r.name, serving: "1 份", grams:r.serving_g ? +r.serving_g : 0, pack:r.servings_per_pack ? +r.servings_per_pack : 0, kcal:+r.kcal, p:+r.protein, c:+r.carbs, f:+r.fat, src:r.source, row:r }; BCMAP[x.ref] = x; return x; };
+const getFood = ref => !ref ? null : (ref.startsWith("t:") || ref.startsWith("e:")) ? FOODMAP[ref] : ref.startsWith("b:") ? BCMAP[ref] : (customFoods || []).find(x => x.ref === ref);
 const eTag = x => x.src === "外食估算" ? "外食估算" : x.cat + "官網";
 async function ensureFoodData(){
   const jobs = [loadFoods()];
@@ -1533,6 +1595,8 @@ async function ensureFoodData(){
     (data || []).forEach(r => { if (!seen.has(r.food_ref)) { seen.add(r.food_ref); recentFoods.push({ food_ref:r.food_ref, amount:Number(r.amount) }); } });
   }));
   await Promise.all(jobs);
+  const codes = [...new Set([...foodFavs.keys(), ...recentFoods.map(r => r.food_ref)].filter(r => r && r.startsWith("b:") && !BCMAP[r]).map(r => r.slice(2)))];
+  if (codes.length) { const { data } = await sb.from("barcodes").select("*").in("code", codes); (data || []).forEach(bcObj); }
 }
 
 // 目標：熱量跟今天頁一樣；蛋白質 每公斤 減脂 2.0／維持 1.6／增肌 1.8 g；脂肪 25% 熱量；剩下給碳水
@@ -1645,9 +1709,9 @@ function searchFoods(q){
   return out.sort((a, b) => a[0] - b[0]).map(z => z[1]);
 }
 function foodRow(x, last){
-  const sub = x.kind === "c" ? "我的食物" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.kind === "e" ? (x.src === "外食估算" ? x.cat : "") + (last ? ` 上次 ${r1(last)} 份` : "") : x.cat + (last ? ` · 上次 ${r1(last)} g` : x.alias ? " · " + x.alias.split(",").slice(0, 3).join("、") : "");
+  const sub = x.kind === "b" ? "條碼商品" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.kind === "c" ? "我的食物" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.kind === "e" ? (x.src === "外食估算" ? x.cat : "") + (last ? ` 上次 ${r1(last)} 份` : "") : x.cat + (last ? ` · 上次 ${r1(last)} g` : x.alias ? " · " + x.alias.split(",").slice(0, 3).join("、") : "");
   const tag = x.kind === "e" ? `<span class="ai-tag ${x.src === "外食估算" ? "" : "chain"}">${esc(eTag(x))}</span>` : "";
-  return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small>${tag}${esc(sub)}</small></div><em><b>${fmt(Math.round(x.kcal))}</b> 大卡<br>${x.kind === "t" ? "每 100 g" : "每 " + esc(x.serving)}</em></button>`;
+  return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small>${tag}${esc(sub)}</small></div><em><b>${fmt(Math.round(x.kcal))}</b> 大卡<br>${x.kind === "t" ? "每 100 g" : x.kind === "b" ? "每份" + (x.grams ? ` ${r1(x.grams)} g` : "") : "每 " + esc(x.serving)}</em></button>`;
 }
 function renderRes(){
   const q = $("#fdQ").value.trim(); let html = "";
@@ -1678,23 +1742,25 @@ function openAmt(x, log){
   const g = x.kind === "t";
   $("#amtTitle").textContent = log ? "修改" : "加到" + MEAL_N[addMeal];
   $("#amtName").textContent = x.name;
-  $("#amtSub").textContent = g ? x.cat + (x.alias ? " · 又名 " + x.alias.split(",").slice(0, 4).join("、") : "") : x.kind === "e" ? (x.src === "外食估算" ? "外食估算（用衛福部食材推算，各店會有差異）" : x.src) : "我的食物";
+  $("#amtSub").textContent = g ? x.cat + (x.alias ? " · 又名 " + x.alias.split(",").slice(0, 4).join("、") : "") : x.kind === "e" ? (x.src === "外食估算" ? "外食估算（用衛福部食材推算，各店會有差異）" : x.src) : x.kind === "b" ? `條碼 ${x.code} · ${BC_SRC[x.src] || ""}` : "我的食物";
   $("#amtUnit").textContent = g ? "g" : "份";
-  $("#amtLab").textContent = g ? "吃了多少（克）" : `吃了幾份（1 份 = ${x.serving}${x.grams ? `，約 ${x.grams} g` : ""}）`;
+  $("#amtLab").textContent = g ? "吃了多少（克）" : x.kind === "b" ? (x.grams ? `吃了幾份（每份 ${r1(x.grams)} g）` : "吃了幾份") : `吃了幾份（1 份 = ${x.serving}${x.kind === "e" && x.grams ? `，約 ${x.grams} g` : ""}）`;
   const rec = recentFoods.find(r => r.food_ref === x.ref);
   const def = log ? Number(log.amount) : (foodFavs.get(x.ref) || (rec && rec.amount) || (g ? (x.unitG || 100) : 1));
   $("#amtIn").value = r1(def);
   const quick = g ? [...(x.unitG ? [[x.unitG / 2, "½ 份"], [x.unitG, "1 份"], [x.unitG * 2, "2 份"]] : []), [50, "50 g"], [100, "100 g"], [200, "200 g"]]
+                  : x.kind === "b" ? [[0.5, "½ 份"], [1, "1 份"], [2, "2 份"], ...(x.pack > 1 ? [[x.pack, `整包（${r1(x.pack)} 份）`]] : [])]
                   : [[0.5, "½ 份"], [1, "1 份"], [1.5, "1.5 份"], [2, "2 份"]];
   $("#amtQuick").innerHTML = quick.map(([v, l]) => `<button type="button" data-v="${r1(v)}">${l}${g && l.includes("份") ? ` <small>${Math.round(v)} g</small>` : ""}</button>`).join("");
   setSeg("meal", log ? log.meal : addMeal);
   $("#amtSave").textContent = log ? "儲存" : "加入"; $("#amtSave").disabled = false;
   $("#amtDel").classList.toggle("hide", !log);
   $("#amtDelFood").classList.toggle("hide", x.kind !== "c" || !!log);
+  $("#amtReport").classList.toggle("hide", x.kind !== "b");
   $("#amtFav").classList.toggle("on", foodFavs.has(x.ref));
   $("#amtErr").textContent = "";
   $("#amtPer").textContent = g ? `每 100 g：${x.kcal} 大卡、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g${x.unitG ? `。1 份約 ${x.unitG} g（衛福部資料的每單位重量）` : ""}`
-                               : `每份（${x.serving}${x.grams ? `，約 ${x.grams} g` : ""}）：${x.kcal} 大卡、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g`;
+                               : `每份（${x.kind === "b" ? (x.grams ? r1(x.grams) + " g" : "1 份") : x.serving}${x.kind === "e" && x.grams ? `，約 ${x.grams} g` : ""}）：${x.kcal} 大卡、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g${x.pack > 1 ? `；一包 ${r1(x.pack)} 份` : ""}`;
   updAmt();
   $("#amtSheet").classList.remove("hide"); $("#amtSheet").scrollTop = 0;
 }
@@ -1716,7 +1782,7 @@ $("#amtSave").onclick = async () => {
   const { x, log } = amtCtx, a = parseFloat($("#amtIn").value);
   if (!(a > 0 && a <= (x.kind === "t" ? 5000 : 50))) { $("#amtErr").textContent = x.kind === "t" ? "請填 1～5000 克" : "請填 0.1～50 份"; return; }
   const n = nutOf(x, a), meal = segVal.meal || addMeal;
-  const row = { meal, name:x.name.slice(0, 60), food_ref:x.ref, amount:r1(a), unit:x.kind === "t" ? "g" : "serving", kcal:n.kcal, protein:n.p, carbs:n.c, fat:n.f, source:x.kind === "c" ? "custom" : "db" };
+  const row = { meal, name:x.name.slice(0, 60), food_ref:x.ref, amount:r1(a), unit:x.kind === "t" ? "g" : "serving", kcal:n.kcal, protein:n.p, carbs:n.c, fat:n.f, source:x.kind === "c" ? "custom" : x.kind === "b" ? "barcode" : "db" };
   $("#amtSave").disabled = true;
   const { error } = log ? await sb.from("food_logs").update(row).eq("id", log.id) : await sb.from("food_logs").insert({ ...row, eaten_on:fdDay });
   $("#amtSave").disabled = false;
@@ -1811,11 +1877,11 @@ async function aiFetch(path, opts = {}){
 }
 async function loadAiStatus(){
   try { aiStatus = await aiFetch("/status"); } catch(e) { aiStatus = null; }
-  renderAiRow(); renderAdmin();
+  renderAiRow(); renderAdmin(); loadReports();
 }
 function renderAiRow(){
   const ok = aiStatus && aiStatus.allowed;
-  $("#aiRow").classList.toggle("hide", !ok);
+  $("#aiPhotoBtn").classList.toggle("hide", !ok); $("#aiTextBtn").classList.toggle("hide", !ok);
   if (!ok) return;
   const r = aiStatus.remaining, mo = aiStatus.monthOk;
   $("#aiPhotoLeft").textContent = mo ? `今天剩 ${r.photo} 張` : "本月額度用完";
@@ -2032,6 +2098,133 @@ $("#supSave").onclick = async () => {
   if (supEdit) Object.assign(supEdit, data); else supps.push(data);
   resetSupForm(); renderSupList(); renderWS();
 };
+
+// ── 掃條碼 ──
+let scanner = null, scanBusy = false, scanCodeNow = null, bcEdit = null;
+function loadScanLib(){
+  return window.Html5Qrcode ? Promise.resolve() : new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"; sc.onload = ok; sc.onerror = () => bad(new Error("掃描元件載入失敗")); document.head.appendChild(sc); });
+}
+async function openScan(){
+  scanBusy = false; scanCodeNow = null;
+  $("#scanErr").textContent = ""; $("#scanMiss").classList.add("hide"); $("#scanCode").value = "";
+  $("#scanMsg").textContent = "開啟相機中…"; $("#scanBox").classList.remove("hide");
+  $("#scanSheet").classList.remove("hide"); $("#scanSheet").scrollTop = 0;
+  try {
+    await ensureFoodData(); await loadScanLib();
+    const F = Html5QrcodeSupportedFormats;
+    scanner = new Html5Qrcode("scanBox", { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128], verbose: false });
+    await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: (w, h) => ({ width: Math.round(w * 0.8), height: Math.round(h * 0.45) }) }, code => { if (!scanBusy) lookupCode(code); }, () => {});
+    $("#scanMsg").textContent = "把條碼放進框框裡，會自動讀取";
+  } catch(e) { $("#scanBox").classList.add("hide"); $("#scanMsg").textContent = "沒辦法開相機（可能沒給相機權限），請在下面手動輸入條碼數字"; }
+}
+async function stopScan(){ if (scanner) { try { if (scanner.isScanning) await scanner.stop(); scanner.clear(); } catch(e) {} scanner = null; } }
+$("#scanBtn").onclick = openScan;
+$("#scanBack").onclick = async () => { await stopScan(); $("#scanSheet").classList.add("hide"); };
+$("#scanGo").onclick = () => { const c = $("#scanCode").value.replace(/\D/g, ""); if (c.length < 6) { $("#scanErr").textContent = "條碼至少 6 位數字"; return; } lookupCode(c); };
+async function lookupCode(code){
+  code = String(code).replace(/\D/g, ""); if (!code) return;
+  scanBusy = true; scanCodeNow = code; await stopScan();
+  $("#scanErr").textContent = ""; $("#scanMiss").classList.add("hide"); $("#scanCode").value = code;
+  $("#scanMsg").textContent = `條碼 ${code}：查詢中…`;
+  try {
+    let { data: row } = await sb.from("barcodes").select("*").eq("code", code).maybeSingle();
+    if (!row) row = await fromOFF(code);
+    if (row) { gotBarcode(row); return; }
+    $("#scanMsg").textContent = `條碼 ${code}`;
+    const ai = aiStatus && aiStatus.allowed && aiStatus.monthOk && aiStatus.remaining.photo > 0;
+    $("#scanAiBtn").classList.toggle("hide", !ai);
+    $("#scanMiss").classList.remove("hide");
+  } catch(e) { $("#scanErr").textContent = "查詢失敗：" + e.message; scanBusy = false; }
+}
+// 國外免費資料庫（只送條碼號碼過去）
+async function fromOFF(code){
+  let j; try { j = await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_zh,product_name_zh-tw,nutriments,serving_quantity,product_quantity`)).json(); } catch(e) { return null; }
+  const pd = j && j.status === 1 && j.product; if (!pd) return null;
+  const n = pd.nutriments || {}, sq = +pd.serving_quantity || 0;
+  let row;
+  if (sq && n["energy-kcal_serving"] != null) row = { serving_g: sq, kcal: n["energy-kcal_serving"], protein: n.proteins_serving, carbs: n.carbohydrates_serving, fat: n.fat_serving };
+  else if (n["energy-kcal_100g"] != null) row = { serving_g: 100, kcal: n["energy-kcal_100g"], protein: n.proteins_100g, carbs: n.carbohydrates_100g, fat: n.fat_100g };
+  else return null;
+  const name = (pd["product_name_zh-tw"] || pd.product_name_zh || pd.product_name || "包裝食品").slice(0, 60);
+  const pq = +pd.product_quantity || 0;
+  const full = { code, name, serving_g: r1(row.serving_g), servings_per_pack: pq && row.serving_g ? r1(pq / row.serving_g) : null,
+    kcal: r1(row.kcal), protein: r1(row.protein), carbs: r1(row.carbs), fat: r1(row.fat), source: "off" };
+  const { data, error } = await sb.from("barcodes").insert(full).select().single();
+  if (error) { const { data: again } = await sb.from("barcodes").select("*").eq("code", code).maybeSingle(); return again || null; }
+  return data;
+}
+function gotBarcode(row){
+  const x = bcObj(row);
+  $("#scanSheet").classList.add("hide"); $("#bcSheet").classList.add("hide");
+  openAmt(x, null);
+}
+$("#scanAiBtn").onclick = () => { $("#scanFile").value = ""; $("#scanFile").click(); };
+$("#scanFile").onchange = async () => {
+  const f = $("#scanFile").files[0]; if (!f) return;
+  $("#scanErr").textContent = ""; $("#scanMsg").textContent = "AI 正在讀營養標示，大約 5～10 秒…"; $("#scanAiBtn").disabled = true;
+  try {
+    const dataUrl = await shrink(f);
+    const d = await aiFetch("/analyze", { method:"POST", body: JSON.stringify({ mode:"label", image: dataUrl.split(",")[1] }) });
+    if (aiStatus) { aiStatus.remaining = d.remaining; renderAiRow(); }
+    if (!(d.kcal > 0 || d.protein > 0 || d.carbs > 0)) throw new Error(d.note || "讀不到營養標示，請拍清楚一點，或改用手動輸入");
+    const row = { code: scanCodeNow, name: String(d.name || "包裝食品").slice(0, 60), serving_g: r1(d.serving_g) || null, servings_per_pack: r1(d.servings_per_pack) || null,
+      kcal: r1(d.kcal), protein: r1(d.protein), carbs: r1(d.carbs), fat: r1(d.fat), source: "ai" };
+    const { data, error } = await sb.from("barcodes").insert(row).select().single();
+    if (error) throw new Error("存進共用表失敗：" + error.message);
+    gotBarcode(data);
+  } catch(e) { $("#scanErr").textContent = e.message; $("#scanMsg").textContent = `條碼 ${scanCodeNow}`; }
+  finally { $("#scanAiBtn").disabled = false; }
+};
+$("#scanManBtn").onclick = () => openBc(null);
+function openBc(row){
+  bcEdit = row;
+  $("#bcTitle").textContent = row ? "修改共用條碼" : "新增條碼商品";
+  $("#bcCodeTxt").textContent = `條碼 ${row ? row.code : scanCodeNow}` + (row ? `（目前來源：${BC_SRC[row.source] || row.source}）` : "");
+  $("#bcName").value = row ? row.name : "";
+  [["#bcServ","serving_g"],["#bcPack","servings_per_pack"],["#bcKcal","kcal"],["#bcP","protein"],["#bcC","carbs"],["#bcF","fat"]].forEach(([id, k]) => $(id).value = row && row[k] != null ? r1(row[k]) : "");
+  $("#bcSave").textContent = row ? "儲存修改" : "存進共用條碼表"; $("#bcErr").textContent = ""; $("#bcSave").disabled = false;
+  $("#bcSheet").classList.remove("hide"); $("#bcSheet").scrollTop = 0;
+}
+$("#bcBack").onclick = () => $("#bcSheet").classList.add("hide");
+$("#bcSave").onclick = async () => {
+  const num = id => { const v = parseFloat($(id).value); return v >= 0 ? r1(v) : null; };
+  const row = { name: $("#bcName").value.trim().slice(0, 60), serving_g: num("#bcServ"), servings_per_pack: num("#bcPack"), kcal: num("#bcKcal") || 0, protein: num("#bcP") || 0, carbs: num("#bcC") || 0, fat: num("#bcF") || 0 };
+  if (!row.kcal) row.kcal = r1(row.protein * 4 + row.carbs * 4 + row.fat * 9);
+  if (!row.name) { $("#bcErr").textContent = "請填商品名稱"; return; }
+  if (!row.kcal) { $("#bcErr").textContent = "至少要填熱量"; return; }
+  $("#bcSave").disabled = true;
+  let res;
+  if (bcEdit) res = await sb.from("barcodes").update({ ...row, source: "admin", updated_at: new Date().toISOString() }).eq("code", bcEdit.code).select().single();
+  else res = await sb.from("barcodes").insert({ ...row, code: scanCodeNow, source: "manual" }).select().single();
+  $("#bcSave").disabled = false;
+  if (res.error) { $("#bcErr").textContent = "儲存失敗：" + res.error.message; return; }
+  if (bcEdit) {
+    bcObj(res.data);
+    if (bcEdit.reportId) await sb.from("barcode_reports").update({ resolved: true }).eq("code", bcEdit.code).eq("resolved", false);
+    $("#bcSheet").classList.add("hide"); loadReports();
+  } else gotBarcode(res.data);
+};
+$("#amtReport").onclick = async () => {
+  const x = amtCtx.x, note = prompt(`「${x.name}」哪裡不對？寫一句說明（例如：熱量應該是 210 不是 120）`);
+  if (!note || !note.trim()) return;
+  const { error } = await sb.from("barcode_reports").insert({ code: x.code, note: note.trim().slice(0, 200) });
+  alert(error ? "回報失敗：" + error.message : "已回報給 Frank，謝謝！");
+};
+// 管理員：處理回報
+let reports = [];
+async function loadReports(){
+  if (!(aiStatus && aiStatus.isAdmin)) return;
+  const { data } = await sb.from("barcode_reports").select("id,code,note,created_at,barcodes(*)").eq("resolved", false).order("created_at");
+  reports = data || [];
+  $('.tabs [data-go="me"]').classList.toggle("dot", reports.length > 0);
+  $("#adminReports").innerHTML = reports.length ? `<div class="kv"><span>條碼回報</span><b style="color:var(--danger)">${reports.length} 筆待確認</b></div>` + reports.map(r => { const b = r.barcodes || {};
+    return `<div class="inv" style="display:block"><b>${esc(b.name || r.code)}</b><div class="muted">每份 ${r1(b.kcal)} 大卡、蛋白質 ${r1(b.protein)}、碳水 ${r1(b.carbs)}、脂肪 ${r1(b.fat)}（${esc(BC_SRC[b.source] || "")}）</div><div style="margin:4px 0">回報：「${esc(r.note)}」</div><button type="button" data-fix="${r.id}" style="color:var(--acc-d)">改數字</button><button type="button" data-ok="${r.id}">沒問題，關掉</button></div>`; }).join("") : "";
+}
+$("#adminReports").addEventListener("click", async e => {
+  const fx = e.target.closest("[data-fix]"), ok = e.target.closest("[data-ok]");
+  if (fx) { const r = reports.find(x => x.id === fx.dataset.fix); openBc({ ...r.barcodes, reportId: r.id }); }
+  if (ok) { await sb.from("barcode_reports").update({ resolved: true }).eq("id", ok.dataset.ok); loadReports(); }
+});
 
 async function onSession(session){
   if (!session) { user = null; profile = null; show("login"); return; }
