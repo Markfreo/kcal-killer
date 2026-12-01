@@ -285,6 +285,7 @@ button,input,select{font:inherit;color:inherit}
 .ai-btn svg{width:26px;height:26px;stroke:var(--mustard);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ai-btn b{display:block;font-size:15px;font-weight:900}.ai-btn small{display:block;font-size:12px;opacity:.75;font-weight:700}
 .ai-btn:disabled{opacity:.45}
+.ai-tag.chain{background:#e4ead9;color:#46602c}
 .ai-tag{display:inline-block;font-size:12px;font-weight:900;padding:1px 6px;border-radius:6px;background:#f3e3c4;color:#7a5a12;margin-right:6px}
 .ai-preview{width:100%;height:220px;background:var(--track) center/cover no-repeat;border-radius:var(--r);margin-bottom:12px}
 .ai-loading{text-align:center;padding:24px 0;color:var(--mute);font-weight:700}
@@ -1464,11 +1465,16 @@ let addMeal = "breakfast", addCount = 0, amtCtx = null, manCtx = null, fdLimit =
 function loadFoods(){
   return foodsP || (foodsP = fetch("foods.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     FOODS = d.foods.map(a => ({ ref:"t:"+a[0], kind:"t", name:a[1], alias:a[2], cat:d.cats[a[3]], kcal:a[4], p:a[5], c:a[6], f:a[7], unitG:a[9] }));
-    FOODS.forEach(x => FOODMAP[x.ref] = x);
+    return fetch("eatout.json?v=1").then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })).then(e => {
+      const eat = e.items.map(a => ({ ref:"e:"+a[0], kind:"e", name:a[1], cat:a[2], serving:a[3], grams:a[4], kcal:a[5], p:a[6], c:a[7], f:a[8], src:a[9] }));
+      FOODS = eat.concat(FOODS);
+      FOODS.forEach(x => FOODMAP[x.ref] = x);
+    });
   }).catch(e => { foodsP = null; throw e; }));
 }
 const cfObj = r => ({ ref:"c:"+r.id, kind:"c", id:r.id, name:r.name, serving:r.serving, kcal:Number(r.kcal), p:Number(r.protein), c:Number(r.carbs), f:Number(r.fat) });
-const getFood = ref => ref && ref.startsWith("t:") ? FOODMAP[ref] : (customFoods || []).find(x => x.ref === ref);
+const getFood = ref => ref && (ref.startsWith("t:") || ref.startsWith("e:")) ? FOODMAP[ref] : (customFoods || []).find(x => x.ref === ref);
+const eTag = x => x.src === "外食估算" ? "外食估算" : x.cat + "官網";
 async function ensureFoodData(){
   const jobs = [loadFoods()];
   if (!customFoods) jobs.push(sb.from("custom_foods").select("*").order("created_at", { ascending:false }).then(({ data, error }) => { if (error) throw error; customFoods = (data || []).map(cfObj); }));
@@ -1566,13 +1572,13 @@ $("#addClose").onclick = () => $("#addSheet").classList.add("hide");
 const SYN = { 雞胸:["去皮清肉"], 雞胸肉:["去皮清肉"], 雞腿:["清腿","骨腿"], 地瓜:["甘藷"], 番薯:["甘藷"], 優格:["凝態發酵乳"], 優酪乳:["濃稠發酵乳","稀釋發酵乳"],
   香蕉:["北蕉"], 飯:["白飯"], 洋芋:["馬鈴薯"], 蛋:["雞蛋平均值","雞蛋"], 牛奶:["鮮乳"], 鮮奶:["鮮乳"], 花椰菜:["青花菜"], 綠花椰:["青花菜"], 蕃茄:["番茄"],
   鯛魚:["台灣鯛"], 吳郭魚:["台灣鯛"], 芭樂:["芭樂平均值","番石榴"], 高麗菜:["甘藍平均值","甘藍"], 空心菜:["蕹菜"], 地瓜葉:["甘藷葉"], 燕麥:["燕麥片","燕麥"],
-  杏仁:["扁桃仁"], 橘子:["椪柑"], 柳丁:["柳橙"], 起司:["乾酪"], 乳酪:["乾酪"], 南瓜:["南瓜平均值"], 豬肉:["里肌肉平均值"] };
+  杏仁:["扁桃仁"], 橘子:["椪柑"], 柳丁:["柳橙"], 起司:["乾酪"], 乳酪:["乾酪"], 南瓜:["南瓜平均值"], 豬肉:["里肌肉平均值"], 珍奶:["珍珠奶茶"], 奶綠:["奶綠"], 便當:["便當"] };
 const WEAK = /湯|粉|醬|汁|罐頭|酥|沖泡|調理|口味|酒|油|乾|果凍|糖|餅|麵|子|葉/;
 function searchFoods(q){
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean), out = [];
   const groups = terms.map(t => [...(SYN[t] || []), t]);
   for (const x of (customFoods || []).concat(FOODS || [])) {
-    const n = x.name.toLowerCase(), a = (x.alias || "").toLowerCase();
+    const n = x.name.toLowerCase(), a = (x.alias || (x.kind === "e" ? x.cat : "")).toLowerCase();
     if (!groups.every(g => g.some(v => n.includes(v) || a.includes(v)))) continue;
     const hit = groups[0].find(v => n.includes(v));
     let s = !hit ? 1.2 : n.startsWith(hit) ? 0 : 1;
@@ -1580,6 +1586,7 @@ function searchFoods(q){
     const weak = (hit ? n.replace(hit, "") : n).match(WEAK);
     if (weak && !q.includes(weak[0])) s += 1.5;
     if (x.kind === "c") s -= 3;
+    if (x.kind === "e") s -= 2;
     if (foodFavs.has(x.ref)) s -= 1;
     if (n.includes("平均值")) s -= 0.6;
     if (/[(（]/.test(n)) s += 0.3;
@@ -1588,8 +1595,9 @@ function searchFoods(q){
   return out.sort((a, b) => a[0] - b[0]).map(z => z[1]);
 }
 function foodRow(x, last){
-  const sub = x.kind === "c" ? "我的食物" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.cat + (last ? ` · 上次 ${r1(last)} g` : x.alias ? " · " + x.alias.split(",").slice(0, 3).join("、") : "");
-  return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small>${esc(sub)}</small></div><em><b>${fmt(Math.round(x.kcal))}</b> 大卡<br>${x.kind === "t" ? "每 100 g" : "每 " + esc(x.serving)}</em></button>`;
+  const sub = x.kind === "c" ? "我的食物" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.kind === "e" ? (x.src === "外食估算" ? x.cat : "") + (last ? ` 上次 ${r1(last)} 份` : "") : x.cat + (last ? ` · 上次 ${r1(last)} g` : x.alias ? " · " + x.alias.split(",").slice(0, 3).join("、") : "");
+  const tag = x.kind === "e" ? `<span class="ai-tag ${x.src === "外食估算" ? "" : "chain"}">${esc(eTag(x))}</span>` : "";
+  return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small>${tag}${esc(sub)}</small></div><em><b>${fmt(Math.round(x.kcal))}</b> 大卡<br>${x.kind === "t" ? "每 100 g" : "每 " + esc(x.serving)}</em></button>`;
 }
 function renderRes(){
   const q = $("#fdQ").value.trim(); let html = "";
@@ -1620,9 +1628,9 @@ function openAmt(x, log){
   const g = x.kind === "t";
   $("#amtTitle").textContent = log ? "修改" : "加到" + MEAL_N[addMeal];
   $("#amtName").textContent = x.name;
-  $("#amtSub").textContent = g ? x.cat + (x.alias ? " · 又名 " + x.alias.split(",").slice(0, 4).join("、") : "") : "我的食物";
+  $("#amtSub").textContent = g ? x.cat + (x.alias ? " · 又名 " + x.alias.split(",").slice(0, 4).join("、") : "") : x.kind === "e" ? (x.src === "外食估算" ? "外食估算（用衛福部食材推算，各店會有差異）" : x.src) : "我的食物";
   $("#amtUnit").textContent = g ? "g" : "份";
-  $("#amtLab").textContent = g ? "吃了多少（克）" : `吃了幾份（1 份 = ${x.serving}）`;
+  $("#amtLab").textContent = g ? "吃了多少（克）" : `吃了幾份（1 份 = ${x.serving}${x.grams ? `，約 ${x.grams} g` : ""}）`;
   const rec = recentFoods.find(r => r.food_ref === x.ref);
   const def = log ? Number(log.amount) : (foodFavs.get(x.ref) || (rec && rec.amount) || (g ? (x.unitG || 100) : 1));
   $("#amtIn").value = r1(def);
@@ -1632,11 +1640,11 @@ function openAmt(x, log){
   setSeg("meal", log ? log.meal : addMeal);
   $("#amtSave").textContent = log ? "儲存" : "加入"; $("#amtSave").disabled = false;
   $("#amtDel").classList.toggle("hide", !log);
-  $("#amtDelFood").classList.toggle("hide", g || !!log);
+  $("#amtDelFood").classList.toggle("hide", x.kind !== "c" || !!log);
   $("#amtFav").classList.toggle("on", foodFavs.has(x.ref));
   $("#amtErr").textContent = "";
   $("#amtPer").textContent = g ? `每 100 g：${x.kcal} 大卡、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g${x.unitG ? `。1 份約 ${x.unitG} g（衛福部資料的每單位重量）` : ""}`
-                               : `每份（${x.serving}）：${x.kcal} 大卡、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g`;
+                               : `每份（${x.serving}${x.grams ? `，約 ${x.grams} g` : ""}）：${x.kcal} 大卡、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g`;
   updAmt();
   $("#amtSheet").classList.remove("hide"); $("#amtSheet").scrollTop = 0;
 }
@@ -1658,7 +1666,7 @@ $("#amtSave").onclick = async () => {
   const { x, log } = amtCtx, a = parseFloat($("#amtIn").value);
   if (!(a > 0 && a <= (x.kind === "t" ? 5000 : 50))) { $("#amtErr").textContent = x.kind === "t" ? "請填 1～5000 克" : "請填 0.1～50 份"; return; }
   const n = nutOf(x, a), meal = segVal.meal || addMeal;
-  const row = { meal, name:x.name.slice(0, 60), food_ref:x.ref, amount:r1(a), unit:x.kind === "t" ? "g" : "serving", kcal:n.kcal, protein:n.p, carbs:n.c, fat:n.f, source:x.kind === "t" ? "db" : "custom" };
+  const row = { meal, name:x.name.slice(0, 60), food_ref:x.ref, amount:r1(a), unit:x.kind === "t" ? "g" : "serving", kcal:n.kcal, protein:n.p, carbs:n.c, fat:n.f, source:x.kind === "c" ? "custom" : "db" };
   $("#amtSave").disabled = true;
   const { error } = log ? await sb.from("food_logs").update(row).eq("id", log.id) : await sb.from("food_logs").insert({ ...row, eaten_on:fdDay });
   $("#amtSave").disabled = false;
