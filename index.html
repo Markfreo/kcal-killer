@@ -260,6 +260,7 @@ button,input,select{font:inherit;color:inherit}
 .fi div{flex:1;min-width:0}.fi b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fi small{font-size:12px;color:var(--mute);font-weight:700}
 .fi em{font:var(--num);font-size:18px;font-style:normal}
+.meal-copy{width:100%;border:2px dashed var(--track);background:none;border-radius:12px;padding:10px;font-weight:800;font-size:14px;margin-top:8px;cursor:pointer;color:var(--mute)}
 .meal-add{width:100%;border:0;background:var(--bg);border-radius:12px;padding:11px;font-weight:800;margin-top:6px;cursor:pointer;color:var(--acc-d)}
 .fr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow);cursor:pointer}
 .fr:active{background:#f3e9dc}
@@ -1388,7 +1389,7 @@ const isoDay = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")
 const r1 = v => Math.round((Number(v) || 0) * 10) / 10;
 let FOODS = null, FOODMAP = {}, foodsP = null;
 let customFoods = null, foodFavs = new Map(), recentFoods = [];
-let fdDay = isoDay(new Date()), fdLogs = [], todayFoodLogs = [], fdReq = 0;
+let fdDay = isoDay(new Date()), fdLogs = [], fdPrevLogs = [], fdTrainKcal = 0, todayFoodLogs = [], fdReq = 0;
 let addMeal = "breakfast", addCount = 0, amtCtx = null, manCtx = null, fdLimit = 30;
 
 function loadFoods(){
@@ -1412,13 +1413,13 @@ async function ensureFoodData(){
 
 // 目標：熱量跟今天頁一樣；蛋白質 每公斤 減脂 2.0／維持 1.6／增肌 1.8 g；脂肪 25% 熱量；剩下給碳水
 function macroTarget(){ return Math.round(profile.weight_kg * ({ cut:2.0, maintain:1.6, bulk:1.8 }[profile.goal] || 1.6)); }
-function dayTarget(isToday){
-  const kcal = calc(profile).target + (isToday ? trainKcalToday : 0), p = macroTarget(), f = Math.round(kcal * 0.25 / 9);
+function dayTarget(trainKcal){
+  const kcal = calc(profile).target + (trainKcal || 0), p = macroTarget(), f = Math.round(kcal * 0.25 / 9);
   return { kcal, p, f, c: Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4)) };
 }
 const sumLogs = list => list.reduce((a, x) => ({ kcal:a.kcal + Number(x.kcal), p:a.p + Number(x.protein), c:a.c + Number(x.carbs), f:a.f + Number(x.fat) }), { kcal:0, p:0, c:0, f:0 });
-function sumCardHtml(list, isToday, title){
-  const t = dayTarget(isToday), s = sumLogs(list), left = Math.round(t.kcal - s.kcal);
+function sumCardHtml(list, trainKcal, title){
+  const t = dayTarget(trainKcal), s = sumLogs(list), left = Math.round(t.kcal - s.kcal);
   const pct = v => Math.min(100, Math.round(v * 100)) + "%";
   const m = (lab, v, tg, col) => `<div class="macro"><span>${lab}</span><b>${Math.round(v)}<small> / ${tg} g</small></b><div class="mb"><i style="width:${pct(tg ? v / tg : 0)};background:${col}"></i></div></div>`;
   return `${title ? `<h3>${title}</h3>` : ""}<div class="eat"><div><div class="muted">吃了</div><div class="big"><b>${fmt(Math.round(s.kcal))}</b><span>/ ${fmt(t.kcal)} 大卡</span></div></div>
@@ -1428,35 +1429,54 @@ function sumCardHtml(list, isToday, title){
 }
 function renderTodayFood(){
   if (!profile) return;
-  $("#todayFood").innerHTML = `<button type="button" class="card food-card" id="todayFoodBtn">${sumCardHtml(todayFoodLogs, true, "今天的飲食")}</button>`;
+  $("#todayFood").innerHTML = `<button type="button" class="card food-card" id="todayFoodBtn">${sumCardHtml(todayFoodLogs, trainKcalToday, "今天的飲食")}</button>`;
   $("#todayFoodBtn").onclick = () => { fdDay = isoDay(new Date()); goTab("food"); };
 }
 
 async function loadFoodDay(day = fdDay){
   const today = isoDay(new Date()), req = ++fdReq;
-  const { data, error } = await sb.from("food_logs").select("*").eq("eaten_on", day).order("created_at");
-  if (error) { if (day === fdDay) $("#fdMeals").innerHTML = `<p class="err">讀取失敗：${esc(error.message)}</p>`; return; }
-  const list = data || [];
+  const d0 = new Date(day + "T00:00"), prev = isoDay(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - 1));
+  const d1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1);
+  const [fl, wk] = await Promise.all([
+    sb.from("food_logs").select("*").in("eaten_on", [day, prev]).order("created_at"),
+    day === today ? Promise.resolve({ data:null }) : sb.from("workouts").select("kcal_est,kcal_watch").gte("started_at", d0.toISOString()).lt("started_at", d1.toISOString()),
+  ]);
+  if (fl.error) { if (day === fdDay) $("#fdMeals").innerHTML = `<p class="err">讀取失敗：${esc(fl.error.message)}</p>`; return; }
+  const list = (fl.data || []).filter(x => x.eaten_on === day);
   if (day === today) { todayFoodLogs = list; renderTodayFood(); }
-  if (day === fdDay && req === fdReq) { fdLogs = list; renderFood(); }
+  if (day === fdDay && req === fdReq) {
+    fdLogs = list; fdPrevLogs = (fl.data || []).filter(x => x.eaten_on === prev);
+    fdTrainKcal = (wk.data || []).reduce((a, w) => a + (w.kcal_watch ?? w.kcal_est ?? 0), 0);
+    renderFood();
+  }
 }
 const amtLabel = x => x.unit === "g" ? `${r1(x.amount)} g` : `${r1(x.amount)} 份`;
 function renderFood(){
   const today = isoDay(new Date()), isToday = fdDay === today, d = new Date(fdDay + "T00:00");
   $("#fdLabel").textContent = isToday ? "今天" : fdDay === isoDay(new Date(Date.now() - 864e5)) ? "昨天" : `${d.getMonth()+1}/${d.getDate()} 週${"日一二三四五六"[d.getDay()]}`;
   $("#fdNext").disabled = isToday;
-  $("#fdSum").innerHTML = sumCardHtml(fdLogs, isToday);
+  $("#fdSum").innerHTML = sumCardHtml(fdLogs, isToday ? trainKcalToday : fdTrainKcal) + (!isToday && fdTrainKcal ? `<p class="muted" style="margin-top:10px">這天有訓練，目標已加上訓練消耗 ${fmt(fdTrainKcal)} 大卡</p>` : "");
   $("#fdMeals").innerHTML = MEALS.map(([k, n]) => {
-    const items = fdLogs.filter(x => x.meal === k), s = sumLogs(items);
+    const items = fdLogs.filter(x => x.meal === k), s = sumLogs(items), prevItems = fdPrevLogs.filter(x => x.meal === k);
     return `<div class="card"><div class="meal-h"><b>${n}</b><span>${items.length ? `${fmt(Math.round(s.kcal))} 大卡 · 蛋白質 ${Math.round(s.p)} g` : ""}</span></div>
       ${items.map(x => `<button type="button" class="fi" data-log="${x.id}"><div><b>${esc(x.name)}</b><small>${amtLabel(x)} · 蛋白質 ${r1(x.protein)} g</small></div><em>${fmt(Math.round(x.kcal))}</em></button>`).join("")}
-      <button type="button" class="meal-add" data-meal="${k}">＋ 加${n}</button></div>`;
+      <button type="button" class="meal-add" data-meal="${k}">＋ 加${n}</button>
+      ${!items.length && prevItems.length ? `<button type="button" class="meal-copy" data-copy="${k}">複製${isToday ? "昨天" : "前一天"}的${n}（${prevItems.length} 樣 · ${fmt(Math.round(sumLogs(prevItems).kcal))} 大卡）</button>` : ""}</div>`;
   }).join("");
 }
 $("#fdMeals").addEventListener("click", e => {
   const a = e.target.closest("[data-meal]"); if (a) { openAdd(a.dataset.meal); return; }
+  const c = e.target.closest("[data-copy]"); if (c) { copyMeal(c.dataset.copy, c); return; }
   const l = e.target.closest("[data-log]"); if (l) openLogEdit(l.dataset.log);
 });
+async function copyMeal(meal, btn){
+  const src = fdPrevLogs.filter(x => x.meal === meal); if (!src.length) return;
+  btn.disabled = true; btn.textContent = "複製中…";
+  const rows = src.map(x => ({ eaten_on:fdDay, meal, name:x.name, food_ref:x.food_ref, amount:x.amount, unit:x.unit, kcal:x.kcal, protein:x.protein, carbs:x.carbs, fat:x.fat, source:x.source }));
+  const { error } = await sb.from("food_logs").insert(rows);
+  if (error) { btn.disabled = false; btn.textContent = "複製失敗：" + error.message; return; }
+  loadFoodDay(); renderWeek();
+}
 const shiftDay = n => { const d = new Date(fdDay + "T00:00"); d.setDate(d.getDate() + n); const v = isoDay(d); if (v > isoDay(new Date())) return; fdDay = v; fdLogs = []; renderFood(); loadFoodDay(); };
 $("#fdPrev").onclick = () => shiftDay(-1);
 $("#fdNext").onclick = () => shiftDay(1);
@@ -1472,12 +1492,23 @@ async function openAdd(meal){
 }
 const setAddTitle = () => $("#addTitle").textContent = `加到${MEAL_N[addMeal]}${addCount ? ` · 已加 ${addCount} 樣` : ""}`;
 $("#addClose").onclick = () => $("#addSheet").classList.add("hide");
+// 平常說法 → 衛福部資料庫名稱（搜左邊會優先找右邊）
+const SYN = { 雞胸:["去皮清肉"], 雞胸肉:["去皮清肉"], 雞腿:["清腿","骨腿"], 地瓜:["甘藷"], 番薯:["甘藷"], 優格:["凝態發酵乳"], 優酪乳:["濃稠發酵乳","稀釋發酵乳"],
+  香蕉:["北蕉"], 飯:["白飯"], 洋芋:["馬鈴薯"], 蛋:["雞蛋平均值","雞蛋"], 牛奶:["鮮乳"], 鮮奶:["鮮乳"], 花椰菜:["青花菜"], 綠花椰:["青花菜"], 蕃茄:["番茄"],
+  鯛魚:["台灣鯛"], 吳郭魚:["台灣鯛"], 芭樂:["芭樂平均值","番石榴"], 高麗菜:["甘藍平均值","甘藍"], 空心菜:["蕹菜"], 地瓜葉:["甘藷葉"], 燕麥:["燕麥片","燕麥"],
+  杏仁:["扁桃仁"], 橘子:["椪柑"], 柳丁:["柳橙"], 起司:["乾酪"], 乳酪:["乾酪"], 南瓜:["南瓜平均值"], 豬肉:["里肌肉平均值"] };
+const WEAK = /湯|粉|醬|汁|罐頭|酥|沖泡|調理|口味|酒|油|乾|果凍|糖|餅|麵|子|葉/;
 function searchFoods(q){
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean), out = [];
+  const groups = terms.map(t => [...(SYN[t] || []), t]);
   for (const x of (customFoods || []).concat(FOODS || [])) {
     const n = x.name.toLowerCase(), a = (x.alias || "").toLowerCase();
-    if (!terms.every(t => n.includes(t) || a.includes(t))) continue;
-    let s = n.startsWith(terms[0]) ? 0 : n.includes(terms[0]) ? 1 : 2;
+    if (!groups.every(g => g.some(v => n.includes(v) || a.includes(v)))) continue;
+    const hit = groups[0].find(v => n.includes(v));
+    let s = !hit ? 1.2 : n.startsWith(hit) ? 0 : 1;
+    if (hit && hit !== terms[0]) s -= 0.5;   // 對照表命中的優先
+    const weak = (hit ? n.replace(hit, "") : n).match(WEAK);
+    if (weak && !q.includes(weak[0])) s += 1.5;
     if (x.kind === "c") s -= 3;
     if (foodFavs.has(x.ref)) s -= 1;
     if (n.includes("平均值")) s -= 0.6;
