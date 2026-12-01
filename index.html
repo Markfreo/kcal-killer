@@ -301,6 +301,11 @@ button,input,select{font:inherit;color:inherit}
 .tabs button{position:relative}
 .tabs button.dot::after{content:"";position:absolute;top:2px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--card)}
 .week div:last-child:nth-child(odd){grid-column:span 2}
+.sw-row{align-items:center;gap:12px;cursor:pointer}.sw-row span{flex:1}
+.sw-row input{width:24px;height:24px;accent-color:var(--olive-d);flex:none}
+.pt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:4px 0 8px}
+.pt-grid label{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;font-weight:800;color:var(--mute)}
+.pt-grid input{height:40px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:15px;font-weight:800;text-align:center;padding:0 4px;width:100%;min-width:0;flex:1}
 .ai-row{display:flex;gap:8px;margin-bottom:12px}
 .ai-row .ai-btn{flex:1;min-width:0;padding:12px 6px;gap:6px;flex-direction:column;text-align:center}
 .ai-row .ai-btn svg{width:24px;height:24px}
@@ -650,6 +655,18 @@ button,input,select{font:inherit;color:inherit}
       <h3>訓練設定</h3>
       <div class="kv"><span>組間休息</span><span class="stepper"><button type="button" id="restMinus" aria-label="減 15 秒">－</button><b id="restVal">90 秒</b><button type="button" id="restPlus" aria-label="加 15 秒">＋</button></span></div>
     </div>
+    <div class="card" id="pushCard">
+      <h3>通知</h3>
+      <p class="muted" id="pushHint"></p>
+      <button class="btn" id="pushOn">開啟通知</button>
+      <div id="pushSet" class="hide">
+        <label class="kv sw-row"><span>保健品提醒（只提醒還沒吃的）</span><input type="checkbox" id="pushSupps"></label>
+        <div class="pt-grid"><label>早<input type="time" id="pt_morning"></label><label>中<input type="time" id="pt_noon"></label><label>晚<input type="time" id="pt_evening"></label><label>睡前<input type="time" id="pt_bed"></label></div>
+        <label class="kv sw-row"><span>喝水提醒（9～21 點每 2 小時，達標就停）</span><input type="checkbox" id="pushWater"></label>
+        <div class="two" style="margin-top:10px"><button class="btn ghost" id="pushTest">送一則測試</button><button class="btn ghost danger" id="pushOff">關閉通知</button></div>
+      </div>
+      <p class="err" id="pushErr"></p>
+    </div>
     <div class="card hide" id="adminCard">
       <h3>管理區（只有你看得到）</h3>
       <div id="adminUsage" class="muted"></div>
@@ -877,6 +894,7 @@ function goTab(name){
   scrollTo(0,0);
   if (name === "food") loadFoodDay();
   if (name === "me" && aiStatus && aiStatus.isAdmin) loadAdminUsage();
+  if (name === "me") loadPush();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => goTab(b.dataset.go));
 function renderApp(){
@@ -1030,6 +1048,7 @@ const restSec = () => profile.rest_seconds || 90;
 function afterLogin(){
   loadToday();
   fdDay = isoDay(new Date()); loadFoodDay(); loadAiStatus(); loadWS(fdDay);
+  if (location.hash === "#me") { history.replaceState(null, "", location.pathname); goTab("me"); }
   const d = loadDraft();
   if (d && d.wo) {
     wo = d.wo; restEnd = d.restEnd || 0; restTotal = d.restTotal || 0;
@@ -2026,6 +2045,7 @@ function renderWS(){
   if (wsCache[today]) $("#todayWS").innerHTML = wsHtml(today);
   if (wsCache[fdDay]) $("#fdWS").innerHTML = wsHtml(fdDay);
   $('.tabs [data-go="today"]').classList.toggle("dot", pendingN(today) > 0);
+  pushState();
 }
 async function wsClick(e, day){
   const d = wsCache[day]; if (!d) return;
@@ -2209,6 +2229,7 @@ $("#amtReport").onclick = async () => {
   if (!note || !note.trim()) return;
   const { error } = await sb.from("barcode_reports").insert({ code: x.code, note: note.trim().slice(0, 200) });
   alert(error ? "回報失敗：" + error.message : "已回報給 Frank，謝謝！");
+  if (!error) aiFetch("/push/report", { method:"POST", body: JSON.stringify({ name: x.name, note: note.trim().slice(0, 200) }) }).catch(() => {});
 };
 // 管理員：處理回報
 let reports = [];
@@ -2225,6 +2246,72 @@ $("#adminReports").addEventListener("click", async e => {
   if (fx) { const r = reports.find(x => x.id === fx.dataset.fix); openBc({ ...r.barcodes, reportId: r.id }); }
   if (ok) { await sb.from("barcode_reports").update({ resolved: true }).eq("id", ok.dataset.ok); loadReports(); }
 });
+
+// ── 手機推播 ──
+const PUSH_TIMES = { morning:"08:00", noon:"12:30", evening:"19:00", bed:"22:30" };
+const pushOnLocal = () => { try { return localStorage.getItem("kk_push_" + user.id) === "1"; } catch(e) { return false; } };
+const setPushLocal = on => { try { on ? localStorage.setItem("kk_push_" + user.id, "1") : localStorage.removeItem("kk_push_" + user.id); } catch(e) {} };
+const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+function supItemsAll(){ const o = {}; (supps || []).forEach(s => s.slots.forEach(sl => (o[sl] = o[sl] || []).push(s.name + (s.dose ? " " + s.dose : "")))); return o; }
+let pushTimer;
+function pushState(){
+  if (!user || !pushOnLocal()) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    const day = isoDay(new Date()), d = wsCache[day]; if (!d || !supps) return;
+    const pending = {}; supps.forEach(s => s.slots.forEach(sl => { if (!d.checks.has(s.id + "|" + sl)) (pending[sl] = pending[sl] || []).push(s.name + (s.dose ? " " + s.dose : "")); }));
+    aiFetch("/push/state", { method:"POST", body: JSON.stringify({ day, water: d.water.reduce((a, x) => a + x.ml, 0), pending, supItems: supItemsAll(), goal: waterGoal() }) }).catch(() => {});
+  }, 1200);
+}
+const b64ToU8 = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+function pushForm(){ const times = {}; Object.keys(PUSH_TIMES).forEach(k => times[k] = $("#pt_" + k).value || PUSH_TIMES[k]); return { times, supps: $("#pushSupps").checked, water: $("#pushWater").checked }; }
+async function loadPush(){
+  $("#pushErr").textContent = "";
+  const standalone = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  if (!pushSupported()) {
+    $("#pushHint").textContent = standalone ? "這支手機的系統版本太舊，收不到網頁通知（iPhone 需要 iOS 16.4 以上）。" : "要收通知，請先用 Safari 下方「分享」→「加入主畫面」，再從主畫面的 Kcal Killer 圖示打開，回到這裡開啟（iPhone 需要 iOS 16.4 以上）。";
+    $("#pushOn").classList.add("hide"); $("#pushSet").classList.add("hide"); return;
+  }
+  let st; try { st = await aiFetch("/push/settings"); } catch(e) { st = { on:false, times: PUSH_TIMES, water:true, supps:true }; }
+  const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+  const on = st.on && !!sub && Notification.permission === "granted";
+  setPushLocal(on);
+  Object.keys(PUSH_TIMES).forEach(k => $("#pt_" + k).value = (st.times || PUSH_TIMES)[k]);
+  $("#pushSupps").checked = st.supps !== false; $("#pushWater").checked = st.water !== false;
+  $("#pushHint").textContent = on ? "已開啟。保健品和喝水會照下面的設定提醒你。" : Notification.permission === "denied" ? "你之前按了「不允許」。請到 iPhone「設定」→「通知」→ Kcal Killer 打開，再回來按開啟。" : "開啟後，保健品還沒吃、水還沒喝夠時會提醒你。";
+  $("#pushOn").classList.toggle("hide", on); $("#pushSet").classList.toggle("hide", !on);
+}
+async function saveSub(sub){
+  await aiFetch("/push/subscribe", { method:"POST", body: JSON.stringify({ sub: sub.toJSON(), ...pushForm(), supItems: supItemsAll(), goal: waterGoal() }) });
+}
+$("#pushOn").onclick = async () => {
+  $("#pushErr").textContent = ""; $("#pushOn").disabled = true;
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") throw new Error("沒有拿到通知權限（要按「允許」）");
+    const reg = await navigator.serviceWorker.ready, { key } = await aiFetch("/push/key");
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(key) });
+    if (!supps) await loadSupps();
+    await saveSub(sub); setPushLocal(true); pushState(); await loadPush();
+  } catch(e) { $("#pushErr").textContent = "開啟失敗：" + e.message; }
+  finally { $("#pushOn").disabled = false; }
+};
+let pushSaveTimer;
+["pushSupps","pushWater","pt_morning","pt_noon","pt_evening","pt_bed"].forEach(id => $("#" + id).addEventListener("change", () => {
+  clearTimeout(pushSaveTimer);
+  pushSaveTimer = setTimeout(async () => { try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await saveSub(sub); } catch(e) { $("#pushErr").textContent = "儲存失敗：" + e.message; } }, 500);
+}));
+$("#pushTest").onclick = async () => {
+  $("#pushErr").textContent = "";
+  try { await aiFetch("/push/test", { method:"POST", body:"{}" }); $("#pushHint").textContent = "測試通知送出了，幾秒內手機會跳出來。"; }
+  catch(e) { $("#pushErr").textContent = e.message; }
+};
+$("#pushOff").onclick = async () => {
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch(e) {}
+  await aiFetch("/push/unsubscribe", { method:"POST", body:"{}" }).catch(() => {});
+  setPushLocal(false); loadPush();
+};
 
 async function onSession(session){
   if (!session) { user = null; profile = null; show("login"); return; }
