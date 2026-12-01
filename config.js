@@ -3,4 +3,5 @@
 window.TIEDIARY_CONFIG = {
   supabaseUrl: "https://adesumubyrqnooxmqkej.supabase.co",
   supabaseKey: "sb_publishable_2_B4FUqsHQGnoip_CLH6Og_i69PjxYl",
+  aiUrl: "https://kcal-killer-ai.frankgood4707.workers.dev",   // AI 中繼站（Cloudflare Worker，金鑰藏在那裡）
 };
