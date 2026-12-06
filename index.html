@@ -155,6 +155,8 @@ button,input,select{font:inherit;color:inherit}
 .set-head{font-size:12px;font-weight:800;color:var(--mute);padding:0 0 6px}
 .set-head span:nth-child(n+2){text-align:center}
 .set-row{padding:5px 0}
+.set-row select{width:100%;min-width:0;height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-weight:800;text-align:center;padding:0 4px;color:var(--fg)}
+.cardio-tot{font-size:13px;font-weight:800;color:var(--mute);text-align:right;padding:4px 2px 0}
 .set-row .no{font:var(--num);font-size:18px;text-align:center;color:var(--mute)}
 .set-row .prev{font-size:13px;font-weight:700;color:var(--mute);text-align:center;white-space:nowrap}
 .set-row input{width:100%;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;text-align:center;font-size:18px;font-weight:800}
@@ -488,9 +490,9 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
     </div>
     <div class="field"><label>目標</label>
       <div class="seg" data-key="goal">
-        <button type="button" data-v="cut"><b>減脂</b><small>每天少吃約 400 大卡</small></button>
+        <button type="button" data-v="cut"><b>減脂</b><small>每天少吃約 400 kcal</small></button>
         <button type="button" data-v="maintain"><b>維持</b><small>吃多少消耗多少</small></button>
-        <button type="button" data-v="bulk"><b>增肌</b><small>每天多吃約 250 大卡</small></button>
+        <button type="button" data-v="bulk"><b>增肌</b><small>每天多吃約 250 kcal</small></button>
       </div>
     </div>
     <button class="btn" id="saveBtn">儲存</button>
@@ -508,7 +510,7 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
       <div class="tgt-row">
         <div class="tgt-main">
           <div class="muted">今天的熱量目標</div>
-          <div class="big"><b id="targetKcal">0</b><span>大卡</span></div>
+          <div class="big"><b id="targetKcal">0</b><span>kcal</span></div>
           <div class="muted" id="targetNote" style="margin-top:6px"></div>
         </div>
         <div class="tgt-side">
@@ -600,7 +602,7 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
     <div class="sheet-body">
       <p class="muted" id="dkShop"></p>
       <h2 id="dkName" style="margin-top:2px"></h2>
-      <div class="dk-big"><div><b id="dkKcal">0</b> 大卡</div><div><span class="ai-tag chain" id="dkTag">官方</span><span class="muted" id="dkSugar"></span></div></div>
+      <div class="dk-big"><div><b id="dkKcal">0</b> kcal</div><div><span class="ai-tag chain" id="dkTag">官方</span><span class="muted" id="dkSugar"></span></div></div>
       <div class="field" id="dkSizeF"><label>大小</label><div class="seg row" data-key="dkSize" id="dkSize"></div></div>
       <div class="field" id="dkLvF"><label>甜度</label><div class="seg row dk-lv" data-key="dkLv" id="dkLv"></div></div>
       <div class="field" id="dkTopF"><label>加料（店家公布的熱量）</label><div class="quick" id="dkTop"></div></div>
@@ -623,7 +625,7 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
     <div class="sheet-body">
       <p class="muted" id="mbShop"></p>
       <h2 id="mbName" style="margin-top:2px"></h2>
-      <div class="dk-big"><div><b id="mbKcal">0</b> 大卡 <span class="ai-tag chain" style="margin-left:6px;vertical-align:4px">官方數字</span><div class="mb-nut" id="mbNut"></div></div></div>
+      <div class="dk-big"><div><b id="mbKcal">0</b> kcal <span class="ai-tag chain" style="margin-left:6px;vertical-align:4px">官方數字</span><div class="mb-nut" id="mbNut"></div></div></div>
       <div class="field" id="mbSizeF"><label>飯量</label><div class="seg row" data-key="mbSize" id="mbSize"></div></div>
       <div class="field" id="mbMainF"><label>主菜（點一下 1 份，再點 2 份，再點取消）</label><div class="quick" id="mbMain"></div></div>
       <div class="field" id="mbExF"><label>加購</label><div class="quick" id="mbEx"></div></div>
@@ -700,7 +702,7 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
       </div>
       <p class="muted" style="margin:-6px 0 12px">下面填「每份」的數字。標示只有每 100 公克的話，每一份量填 100。</p>
       <div class="two">
-        <div class="field"><label for="bcKcal">熱量</label><div class="unit-in"><input id="bcKcal" type="number" inputmode="decimal"><span>大卡</span></div></div>
+        <div class="field"><label for="bcKcal">熱量</label><div class="unit-in"><input id="bcKcal" type="number" inputmode="decimal"><span>kcal</span></div></div>
         <div class="field"><label for="bcP">蛋白質</label><div class="unit-in"><input id="bcP" type="number" inputmode="decimal"><span>g</span></div></div>
       </div>
       <div class="two">
@@ -743,7 +745,7 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
     <div class="sheet-body">
       <div class="field"><label for="mName">名稱</label><input id="mName" maxlength="40" placeholder="例如：雞腿便當、乳清蛋白一匙"></div>
       <div class="two">
-        <div class="field"><label for="mKcal">熱量</label><div class="unit-in"><input id="mKcal" type="number" inputmode="decimal" min="0"><span>大卡</span></div></div>
+        <div class="field"><label for="mKcal">熱量</label><div class="unit-in"><input id="mKcal" type="number" inputmode="decimal" min="0"><span>kcal</span></div></div>
         <div class="field"><label for="mP">蛋白質</label><div class="unit-in"><input id="mP" type="number" inputmode="decimal" min="0"><span>g</span></div></div>
       </div>
       <div class="two">
@@ -970,7 +972,8 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
       <div class="card hide" id="customForm">
         <h3>新增自訂動作</h3>
         <div class="field"><label for="cName">名稱</label><input id="cName" maxlength="40" placeholder="例如：健身房的划船機"></div>
-        <div class="field"><label>主要部位</label><div class="chips wrap" id="cMuscle"></div></div>
+        <div class="field"><label>記錄方式</label><div class="chips wrap" id="cKind"><button type="button" data-v="reps" class="on">重量 × 次數</button><button type="button" data-v="time">記時間（有氧）</button></div></div>
+        <div class="field" id="cMuscleF"><label>主要部位</label><div class="chips wrap" id="cMuscle"></div></div>
         <div class="field"><label>器材</label><div class="chips wrap" id="cEquip"></div></div>
         <button class="btn" id="cSave">新增並加入訓練</button>
         <p class="err" id="cErr"></p>
@@ -1000,12 +1003,13 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
           <div class="stat"><span>完成組數</span><b id="sumSets"></b></div>
           <div class="stat"><span>總訓練量</span><b id="sumVol"></b></div>
         </div>
-        <div class="field hide" id="sumDurF" style="margin-top:12px"><label for="sumDur">練了多久（先用組數估，可以改）</label><div class="unit-in"><input id="sumDur" inputmode="numeric"><span>分鐘</span></div></div>
+        <div class="field hide" id="sumDurF" style="margin-top:12px"><label for="sumDur">練了多久（先用組數和有氧分鐘估，可以改）</label><div class="unit-in"><input id="sumDur" inputmode="numeric"><span>分鐘</span></div></div>
         <div class="kv"><span>估算消耗</span><b id="sumKcal"></b></div>
+        <div class="kv hide" id="sumCardioRow"><span>有氧</span><b id="sumCardio"></b></div>
         <div class="kv hide" id="sumPrRow"><span>新紀錄</span><b id="sumPr"></b></div>
         <label class="check-line"><input type="checkbox" id="sumAsRt"> 把這次的動作存成課表</label>
         <div class="field hide" id="sumRtNameF"><label for="sumRtName">課表名稱</label><input id="sumRtName" maxlength="30"></div>
-        <div class="field" style="margin-top:12px"><label for="sumWatch">手錶的消耗數字（選填，有填就用這個）</label><div class="unit-in"><input id="sumWatch" inputmode="numeric" placeholder="例如 320"><span>大卡</span></div></div>
+        <div class="field" style="margin-top:12px"><label for="sumWatch">手錶的消耗數字（選填，有填就用這個）</label><div class="unit-in"><input id="sumWatch" inputmode="numeric" placeholder="例如 320"><span>kcal</span></div></div>
         <div class="field"><label for="sumNote">備註（選填）</label><input id="sumNote" maxlength="200" placeholder="今天狀況如何？"></div>
         <button class="btn" id="sumSave">儲存</button>
         <button class="btn ghost" id="sumBack" style="margin-top:10px">回去繼續練</button>
@@ -1176,7 +1180,7 @@ function renderApp(){
   else av.textContent = (p.display_name || "K")[0];
   $("#meName").textContent = p.display_name || "（沒填暱稱）";
   $("#meEmail").textContent = user.email || "";
-  const kv = [["性別", p.sex==="male"?"男":"女"],["年齡", c.age+" 歲"],["身高", p.height_cm+" cm"],["體重", avgW30() ? curW()+" kg（30 天平均）" : p.weight_kg+" kg"],["活動量", ACT[String(Number(p.activity))]],["目標", GOAL[p.goal][0]],["基礎代謝", fmt(c.bmr)+" 大卡"+(ibBmr() ? "（InBody）" : "")],["日常消耗", fmt(c.tdee)+" 大卡"]];
+  const kv = [["性別", p.sex==="male"?"男":"女"],["年齡", c.age+" 歲"],["身高", p.height_cm+" cm"],["體重", avgW30() ? curW()+" kg（30 天平均）" : p.weight_kg+" kg"],["活動量", ACT[String(Number(p.activity))]],["目標", GOAL[p.goal][0]],["基礎代謝", fmt(c.bmr)+" kcal"+(ibBmr() ? "（InBody）" : "")],["日常消耗", fmt(c.tdee)+" kcal"]];
   $("#meKv").innerHTML = kv.map(([k,v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join("");
 }
 
@@ -1261,8 +1265,8 @@ $("#exFav").onclick = async () => {
 };
 document.querySelector('.tabs [data-go="train"]').addEventListener("click", () => { loadExercises().catch(()=>{}); loadHistory(); });
 function addCustomToEX(c){
-  const gs = PM_G[c.muscle] || ["核心", "上腹"];
-  const x = { id:c.id, n:c.name, en:"自訂動作", i:[], pm:c.muscle?[c.muscle]:[], sm:[], eq:c.equipment||"other", lv:null, cat:"strength", fo:null, me:null, img:[], custom:true, g:gs[0], sg:gs[1] };
+  const gs = c.kind === "time" ? ["有氧", "有氧器材"] : PM_G[c.muscle] || ["核心", "上腹"];
+  const x = { id:c.id, n:c.name, en:"自訂動作", i:[], pm:c.muscle?[c.muscle]:[], sm:[], eq:c.equipment||"other", lv:null, cat:c.kind === "time" ? "cardio" : "strength", fo:null, me:null, img:[], custom:true, kind:c.kind || "reps", g:gs[0], sg:gs[1] };
   if (!EXMAP[x.id]) { EX.push(x); EXMAP[x.id] = x; }
   return x;
 }
@@ -1270,6 +1274,36 @@ function addCustomToEX(c){
 // ── 訓練紀錄 ──
 let trainKcalToday = 0, wo = null, woTimer = null, restEnd = 0, restTotal = 0, restLoop = null, restFired = false, hist = [], histOpen = null;
 const MET = 5.0, SET_SEC = 45;
+// ── 有氧（12/06 grill）：有氧器材記「時間＋速度／坡度／瓦數／強度」，跳躍類只記次數 ──
+const CARDIO = { Walking_Treadmill:"tread", Jogging_Treadmill:"tread", Running_Treadmill:"tread", Trail_Running_Walking:"tread",
+  Bicycling_Stationary:"bike", Recumbent_Bike:"bike", Rowing_Stationary:"row", Bicycling:"road", Skating:"skate",
+  Step_Mill:"stair", Stairmaster:"stair", Elliptical_Trainer:"ell", Rope_Jumping:"rope" };
+// 強度三級的 MET（2024 運動消耗對照表）
+const LV_MET = { bike:[4.8,6.8,8.8], row:[4.8,7.3,9.0], stair:[4.5,7.0,9.3], ell:[4.0,5.0,6.8], rope:[8.3,11.8,12.3], ctime:[4.0,6.0,8.0] };
+const lvNames = kind => kind === "rope" ? ["慢","中","快"] : ["輕鬆","中等","很喘"];
+// 每種要填的欄位：spd 速度、inc 坡度、wt 瓦數、lv 強度
+const CF = { tread:["spd","inc"], bike:["wt","lv"], row:["wt","lv"], road:["spd"], skate:["spd"], stair:["lv"], ell:["lv"], rope:["lv"], ctime:["lv"] };
+const CF_LABEL = { spd:"km/h", inc:"坡度 %", wt:"瓦（選填）", lv:"強度" };
+function exKind(id){ const x = EXMAP[id]; if (CARDIO[id]) return CARDIO[id]; if (!x) return "lift"; if (x.custom) return x.kind === "time" ? "ctime" : "lift"; return x.g === "有氧" ? "plyo" : "lift"; }
+const isCardio = k => !!CF[k];
+const num = v => blank(v) ? null : Number(v);
+const interp = (pts, v) => { if (v <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (v <= pts[i][0]) { const [x0, y0] = pts[i-1], [x1, y1] = pts[i]; return y0 + (y1 - y0) * (v - x0) / (x1 - x0); } const [xa, ya] = pts[pts.length-2], [xb, yb] = pts[pts.length-1]; return yb + (yb - ya) / (xb - xa) * (v - xb); };
+// 一段的 kcal；缺必要數字回傳 null
+function segKcal(kind, st, kg){
+  const m = num(st.m); if (!(m > 0)) return null;
+  const metK = met => met * kg * m / 60, spd = num(st.spd), wt = num(st.wt), lv = parseInt(st.lv, 10) || 2;
+  if (kind === "tread") { if (!(spd > 0)) return null; const S = spd * 1000 / 60, G = (num(st.inc) || 0) / 100;
+    const vo2 = spd < 7.5 ? 0.1 * S + 1.8 * S * G + 3.5 : 0.2 * S + 0.9 * S * G + 3.5; return vo2 * kg * m / 1000 * 5; }
+  if (kind === "bike" && wt > 0) return (1.8 * wt * 6.12 / kg + 7) * kg * m / 1000 * 5;
+  if (kind === "row" && wt > 0) return metK(Math.max(2.5, interp([[50,4.8],[100,7.0],[150,8.5],[200,12.0]], wt)));
+  if (kind === "road") { if (!(spd > 0)) return null; return metK(spd < 16 ? 4.0 : spd < 19 ? 6.8 : spd < 22 ? 8.0 : spd < 26 ? 10.0 : spd < 30 ? 12.0 : 15.8); }
+  if (kind === "skate") { if (!(spd > 0)) return null; return metK(spd < 14 ? 7.0 : spd < 20 ? 9.8 : 12.5); }
+  return metK(LV_MET[kind][lv - 1]);
+}
+const segText = (kind, s) => { const lv = parseInt(s.lv, 10), parts = [fmtW(s.m) + " 分"];
+  if (!blank(s.spd)) parts.push(fmtW(s.spd) + " km/h"); if (!blank(s.inc) && Number(s.inc)) parts.push("坡度 " + fmtW(s.inc) + "%");
+  if (!blank(s.wt)) parts.push(fmtW(s.wt) + " W"); else if (lv && CF[kind] && CF[kind].includes("lv")) parts.push(lvNames(kind)[lv - 1]);
+  return parts.join(" "); };
 const woKey = () => "tiediary_wo_" + user.id;
 function saveDraft(){ try { localStorage.setItem(woKey(), JSON.stringify({ wo, restEnd, restTotal })); } catch(e) {} }
 function loadDraft(){ try { return JSON.parse(localStorage.getItem(woKey()) || "null"); } catch(e) { return null; } }
@@ -1314,7 +1348,9 @@ function tickClock(){ if (!wo) return; $("#woClockL").textContent = wo.backfill 
 
 function renderWorkout(){
   $("#woItems").innerHTML = wo.items.map((it, k) => {
-    const x = EXMAP[it.ex] || { id:it.ex, n:it.name || "動作", img:[] };
+    const x = EXMAP[it.ex] || { id:it.ex, n:it.name || "動作", img:[] }, kind = exKind(it.ex);
+    if (isCardio(kind)) return cardioCard(it, k, x, kind);
+    if (kind === "plyo") return plyoCard(it, k, x);
     return `<div class="wo-ex" data-k="${k}">
       <div class="wo-ex-h">${thumb(x)}<b data-act="info">${esc(x.n)}</b><button class="x" data-act="rm">移除</button></div>
       ${it.target ? `<div class="target">目標 ${it.sets.length} 組 × ${esc(it.target)} 下</div>` : ""}
@@ -1330,8 +1366,44 @@ function renderWorkout(){
     </div>`;
   }).join("") || `<p class="muted" style="text-align:center;padding:30px 0">還沒有動作，按下面「新增動作」開始</p>`;
 }
+const CHK = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+function cardioCard(it, k, x, kind){
+  const fs = CF[kind], cols = `34px repeat(${fs.length + 1}, 1fr) 46px`, ln = lvNames(kind);
+  const cell = (st, i, f) => f === "lv"
+    ? `<select data-f="lv" aria-label="第 ${i+1} 段強度">${ln.map((n, j) => `<option value="${j+1}"${String(st.lv || 2) === String(j+1) ? " selected" : ""}>${n}</option>`).join("")}</select>`
+    : `<input inputmode="decimal" data-f="${f}" value="${blank(st[f]) ? "" : esc(st[f])}" aria-label="第 ${i+1} 段 ${CF_LABEL[f]}">`;
+  const tot = it.sets.filter(st => st.done).reduce((a, st) => [a[0] + (num(st.m) || 0), a[1] + (st.k || 0)], [0, 0]);
+  return `<div class="wo-ex" data-k="${k}">
+    <div class="wo-ex-h">${thumb(x)}<b data-act="info">${esc(x.n)}</b><button class="x" data-act="rm">移除</button></div>
+    ${it.target ? `<div class="target">目標 ${esc(it.target)} 分鐘</div>` : ""}
+    <div class="set-head" style="grid-template-columns:${cols}"><span>段</span><span>分鐘</span>${fs.map(f => `<span>${CF_LABEL[f]}</span>`).join("")}<span></span></div>
+    ${it.sets.map((st, i) => `<div class="set-row ${st.done ? "done" : ""}" data-i="${i}" style="grid-template-columns:${cols}">
+      <span class="no">${i+1}</span>
+      <input inputmode="decimal" data-f="m" value="${blank(st.m) ? "" : esc(st.m)}" aria-label="第 ${i+1} 段分鐘">
+      ${fs.map(f => cell(st, i, f)).join("")}
+      <button class="chk" data-act="done" aria-label="完成第 ${i+1} 段">${CHK}</button>
+    </div>`).join("")}
+    ${tot[0] ? `<div class="cardio-tot">共 ${fmtW(Math.round(tot[0] * 10) / 10)} 分鐘 · 約 ${fmt(Math.round(tot[1]))} kcal</div>` : ""}
+    <div class="set-add"><button data-act="add">＋ 加一段</button>${it.sets.length > 1 ? `<button data-act="del">− 刪最後一段</button>` : ""}</div>
+  </div>`;
+}
+function plyoCard(it, k, x){
+  const cols = "34px 1fr 1fr 46px";
+  return `<div class="wo-ex" data-k="${k}">
+    <div class="wo-ex-h">${thumb(x)}<b data-act="info">${esc(x.n)}</b><button class="x" data-act="rm">移除</button></div>
+    ${it.target ? `<div class="target">目標 ${it.sets.length} 組 × ${esc(it.target)} 下</div>` : ""}
+    <div class="set-head" style="grid-template-columns:${cols}"><span>組</span><span>上次</span><span>次</span><span></span></div>
+    ${it.sets.map((st, i) => { const pv = it.prev && it.prev[i]; return `<div class="set-row ${st.done ? "done" : ""}" data-i="${i}" style="grid-template-columns:${cols}">
+      <span class="no">${i+1}</span>
+      <span class="prev">${pv && !blank(pv.r) ? pv.r + " 下" : "–"}</span>
+      <input inputmode="numeric" data-f="r" value="${blank(st.r) ? "" : esc(st.r)}" placeholder="${pv && !blank(pv.r) ? pv.r : ""}" aria-label="第 ${i+1} 組次數">
+      <button class="chk" data-act="done" aria-label="完成第 ${i+1} 組">${CHK}</button>
+    </div>`; }).join("")}
+    <div class="set-add"><button data-act="add">＋ 加一組</button>${it.sets.length > 1 ? `<button data-act="del">− 刪最後一組</button>` : ""}</div>
+  </div>`;
+}
 $("#woItems").addEventListener("input", e => {
-  const inp = e.target.closest("input"); if (!inp) return;
+  const inp = e.target.closest("input,select"); if (!inp || !inp.closest(".set-row")) return;
   const k = +inp.closest(".wo-ex").dataset.k, i = +inp.closest(".set-row").dataset.i;
   wo.items[k].sets[i][inp.dataset.f] = inp.value.trim(); saveDraft();
 });
@@ -1341,17 +1413,30 @@ $("#woItems").addEventListener("click", e => {
   const act = b.dataset.act;
   if (act === "info") { openExercise(it.ex); return; }
   if (act === "rm") { if (confirm(`把「${(EXMAP[it.ex]||{}).n || "這個動作"}」從這次訓練移除？`)) { wo.items.splice(k, 1); saveDraft(); renderWorkout(); } return; }
-  if (act === "add") { const last = it.sets[it.sets.length-1] || {}; it.sets.push({ w:last.w ?? "", r:last.r ?? "", done:false }); saveDraft(); renderWorkout(); return; }
+  if (act === "add") { const last = it.sets[it.sets.length-1] || {};
+    it.sets.push(isCardio(exKind(it.ex)) ? { m:last.m ?? "", spd:last.spd ?? "", inc:last.inc ?? "", wt:last.wt ?? "", lv:last.lv ?? "2", done:false } : { w:last.w ?? "", r:last.r ?? "", done:false });
+    saveDraft(); renderWorkout(); return; }
   if (act === "del") { it.sets.pop(); saveDraft(); renderWorkout(); return; }
   if (act === "done") {
-    const i = +b.closest(".set-row").dataset.i, st = it.sets[i], pv = it.prev && it.prev[i];
+    const i = +b.closest(".set-row").dataset.i, st = it.sets[i], pv = it.prev && it.prev[i], kind = exKind(it.ex);
     unlockAudio();
+    if (isCardio(kind)) {
+      if (!st.done) {
+        if (!(num(st.m) > 0)) { alert("先填這段做了幾分鐘"); return; }
+        if (CF[kind].includes("spd") && !(num(st.spd) > 0)) { alert("先填速度（km/h），機器螢幕上看得到"); return; }
+        if (["spd","inc","wt"].some(f => !blank(st[f]) && isNaN(Number(st[f])))) { alert("請填數字"); return; }
+        if (CF[kind].includes("lv") && blank(st.lv)) st.lv = "2";
+        st.k = Math.round(segKcal(kind, st, curW()) * 10) / 10; st.done = true;
+      } else { st.done = false; st.k = null; }
+      saveDraft(); renderWorkout(); return;
+    }
     if (!st.done) {
       if (blank(st.w) && pv && !blank(pv.w)) st.w = String(pv.w);
       if (blank(st.r) && pv && !blank(pv.r)) st.r = String(pv.r);
       if (blank(st.r) || !(parseInt(st.r, 10) > 0)) { alert("先填這組做了幾次"); return; }
       if (!blank(st.w) && !(Number(st.w) >= 0)) { alert("重量請填數字，例如 60 或 62.5"); return; }
       st.done = true; if (!wo.backfill) startRest();
+      if (kind === "plyo") { st.w = ""; saveDraft(); renderWorkout(); return; }
       const best = bestBefore(it.ex, wo, it, i), e = e1rm(st.w, st.r);
       st.pr = best !== null && e > best + 0.01;
     } else { st.done = false; st.pr = false; }
@@ -1366,17 +1451,22 @@ $("#woCancel").onclick = () => {
 function discardWorkout(){ wo = null; clearDraft(); stopRest(); closeWorkoutSheet(); updateStartButtons(); }
 
 async function addExercise(id){
-  const it = { ex:id, sets:[{ w:"", r:"", done:false }], prev:null };
+  const it = { ex:id, sets:[isCardio(exKind(id)) ? { m:"", spd:"", inc:"", wt:"", lv:"2", done:false } : { w:"", r:"", done:false }], prev:null };
   wo.items.push(it); saveDraft(); renderWorkout();
   setTimeout(() => { const el = document.querySelector(`.wo-ex[data-k="${wo.items.length-1}"]`); el && el.scrollIntoView({ block:"center", behavior:"smooth" }); }, 50);
   await fetchPrev(it, id);
 }
 async function fetchPrev(it, id){
   loadAllSets().catch(()=>{});
-  const { data } = await sb.from("workout_sets").select("workout_id,set_no,weight_kg,reps,created_at").eq("exercise_id", id).order("created_at", { ascending:false }).limit(40);
+  const { data } = await sb.from("workout_sets").select("workout_id,set_no,weight_kg,reps,minutes,speed_kmh,incline,watts,level,created_at").eq("exercise_id", id).order("created_at", { ascending:false }).limit(40);
   if (!data || !data.length || !wo) return;
-  const wid = data[0].workout_id;
-  it.prev = data.filter(r => r.workout_id === wid).sort((a,b) => a.set_no - b.set_no).map(r => ({ w: r.weight_kg === null ? null : Number(r.weight_kg), r: r.reps }));
+  const wid = data[0].workout_id, rowsP = data.filter(r => r.workout_id === wid).sort((a,b) => a.set_no - b.set_no);
+  if (isCardio(exKind(id))) {   // 有氧：直接把上次每段的數字帶進來
+    const sv = v => v === null || v === undefined ? "" : String(Number(v));
+    if (it.sets.every(s => !s.done && blank(s.m))) it.sets = rowsP.map(r => ({ m:sv(r.minutes), spd:sv(r.speed_kmh), inc:sv(r.incline), wt:sv(r.watts), lv:r.level ? String(r.level) : "2", done:false }));
+    saveDraft(); renderWorkout(); return;
+  }
+  it.prev = rowsP.map(r => ({ w: r.weight_kg === null ? null : Number(r.weight_kg), r: r.reps }));
   if (!it.target && it.sets.every(s => !s.done && blank(s.w) && blank(s.r))) while (it.sets.length < it.prev.length) it.sets.push({ w:"", r:"", done:false });
   saveDraft(); renderWorkout();
 }
@@ -1451,7 +1541,9 @@ $("#pkDlg").onclick = e => { if (e.target.id === "pkDlg") $("#pkDlg").classList.
 $("#pkDlgInfo").onclick = () => { $("#pkDlg").classList.add("hide"); openExercise(pkSel); };
 $("#pkDlgAdd").onclick = () => { $("#pkDlg").classList.add("hide"); pickDone(pkSel); };
 $("#pickCustom").onclick = () => { $("#customForm").classList.toggle("hide"); $("#cName").value = pickState.q || ""; $("#cErr").textContent = ""; };
-let cSel = { muscle:null, equipment:null };
+let cSel = { muscle:null, equipment:null, kind:"reps" };
+$("#cKind").onclick = e => { const b = e.target.closest("button"); if (!b) return; cSel.kind = b.dataset.v;
+  $("#cKind").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("#cMuscleF").classList.toggle("hide", cSel.kind === "time"); };
 [["#cMuscle","muscle"],["#cEquip","equipment"]].forEach(([sel,key]) => $(sel).onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   cSel[key] = cSel[key] === b.dataset.v ? null : b.dataset.v;
@@ -1460,8 +1552,8 @@ let cSel = { muscle:null, equipment:null };
 $("#cSave").onclick = async () => {
   const name = $("#cName").value.trim();
   if (!name) { $("#cErr").textContent = "請填動作名稱"; return; }
-  if (!cSel.muscle) { $("#cErr").textContent = "請選主要部位"; return; }
-  const row = { id: "c_" + crypto.randomUUID(), name, muscle: cSel.muscle, equipment: cSel.equipment || "other" };
+  if (!cSel.muscle && cSel.kind !== "time") { $("#cErr").textContent = "請選主要部位"; return; }
+  const row = { id: "c_" + crypto.randomUUID(), name, muscle: cSel.kind === "time" ? null : cSel.muscle, equipment: cSel.equipment || "other", kind: cSel.kind };
   $("#cSave").disabled = true;
   const { error } = await sb.from("custom_exercises").insert(row);
   $("#cSave").disabled = false;
@@ -1517,56 +1609,68 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && re
 // 結束與儲存
 function woTitle(ids){
   const gs = [];
-  ids.forEach(id => { const x = EXMAP[id], m = x && x.pm[0], g = m && GROUPS.find(([, ms]) => ms.includes(m)); if (g && !gs.includes(g[0])) gs.push(g[0]); });
+  ids.forEach(id => { const x = EXMAP[id];
+    if (x && (x.g === "有氧" || exKind(id) === "ctime")) { if (!gs.includes("有氧")) gs.push("有氧"); return; }
+    const m = x && x.pm[0], g = m && GROUPS.find(([, ms]) => ms.includes(m)); if (g && !gs.includes(g[0])) gs.push(g[0]); });
   return gs.slice(0, 3).join("＋") || "重訓";
 }
 const estMin = sets => Math.max(10, Math.round(sets * 2.5 / 5) * 5);
 function summary(){
-  let sets = 0, vol = 0; const exs = [];
-  wo.items.forEach(it => { const done = it.sets.filter(s => s.done); if (done.length) exs.push(it.ex); sets += done.length; done.forEach(s => vol += (Number(s.w) || 0) * (parseInt(s.r, 10) || 0)); });
-  const hrs = (sets * SET_SEC + Math.max(sets - 1, 0) * restSec()) / 3600;
+  let sets = 0, lift = 0, vol = 0, cMin = 0, cKcal = 0; const exs = [];
+  wo.items.forEach(it => { const done = it.sets.filter(s => s.done); if (done.length) exs.push(it.ex); sets += done.length;
+    if (isCardio(exKind(it.ex))) done.forEach(s => { cMin += num(s.m) || 0; cKcal += s.k || 0; });
+    else { lift += done.length; done.forEach(s => vol += (Number(s.w) || 0) * (parseInt(s.r, 10) || 0)); } });
+  cMin = Math.round(cMin * 10) / 10;
+  const hrs = (lift * SET_SEC + Math.max(lift - 1, 0) * restSec()) / 3600;
   const prs = wo.items.reduce((a, it) => a + it.sets.filter(st => st.done && st.pr).length, 0);
-  if (wo.backfill) { const m = parseInt($("#sumDur").value, 10), min = m >= 1 && m <= 600 ? m : estMin(sets);
-    return { prs, sets, vol: Math.round(vol * 10) / 10, kcal: Math.round(MET * curW() * min / 60), dur: min * 60, title: woTitle(exs) }; }
-  return { prs, sets, vol: Math.round(vol * 10) / 10, kcal: Math.round(MET * curW() * hrs), dur: (Date.now() - wo.started) / 1000, title: woTitle(exs) };
+  const base = { prs, sets, lift, cMin, vol: Math.round(vol * 10) / 10, title: woTitle(exs) };
+  if (wo.backfill) { const m = parseInt($("#sumDur").value, 10), min = m >= 1 && m <= 600 ? m : estDur(lift, cMin);
+    return { ...base, kcal: Math.round(MET * curW() * Math.max(0, min - cMin) / 60 + cKcal), dur: min * 60 }; }
+  return { ...base, kcal: Math.round(MET * curW() * hrs + cKcal), dur: (Date.now() - wo.started) / 1000 };
 }
+const estDur = (lift, cMin) => Math.max(1, Math.round(cMin + (lift ? estMin(lift) : 0)));
 $("#woFinish").onclick = () => {
   $("#sumDur").value = "";
   const s0 = summary();
   $("#sumDurF").classList.toggle("hide", !wo.backfill);
-  if (wo.backfill) $("#sumDur").value = estMin(s0.sets);
+  if (wo.backfill) $("#sumDur").value = estDur(s0.lift, s0.cMin);
   const s = summary();
   if (!s.sets) { if (confirm("還沒有打勾完成任何一組。要直接結束、不存這次訓練嗎？")) discardWorkout(); return; }
   $("#sumTitle").textContent = s.title;
   $("#sumTime").textContent = mmss(s.dur);
   $("#sumSets").textContent = s.sets;
-  $("#sumVol").textContent = fmt(s.vol) + " kg";
-  $("#sumKcal").textContent = "約 " + fmt(s.kcal) + " 大卡";
+  $("#sumVol").textContent = fmt(s.vol) + " kg"; $("#sumVol").parentNode.classList.toggle("hide", !s.vol && !!s.cMin);
+  $("#sumCardioRow").classList.toggle("hide", !s.cMin); $("#sumCardio").textContent = fmtW(s.cMin) + " 分鐘";
+  $("#sumKcal").textContent = "約 " + fmt(s.kcal) + " kcal";
   $("#sumWatch").value = ""; $("#sumNote").value = ""; $("#sumErr").textContent = "";
   $("#sumPrRow").classList.toggle("hide", !s.prs); $("#sumPr").textContent = s.prs + " 組";
   $("#sumAsRt").checked = false; $("#sumRtNameF").classList.add("hide"); $("#sumRtName").value = s.title;
   $("#sumSheet").classList.remove("hide");
 };
 $("#sumBack").onclick = () => $("#sumSheet").classList.add("hide");
-$("#sumDur").addEventListener("input", () => { const s = summary(); $("#sumTime").textContent = mmss(s.dur); $("#sumKcal").textContent = "約 " + fmt(s.kcal) + " 大卡"; });
+$("#sumDur").addEventListener("input", () => { const s = summary(); $("#sumTime").textContent = mmss(s.dur); $("#sumKcal").textContent = "約 " + fmt(s.kcal) + " kcal"; });
 $("#sumSave").onclick = async () => {
   const s = summary(), watch = parseInt($("#sumWatch").value, 10);
   $("#sumSave").disabled = true; $("#sumSave").textContent = "儲存中…"; $("#sumErr").textContent = "";
   const done = () => { $("#sumSave").disabled = false; $("#sumSave").textContent = "儲存"; };
   const { data: w, error } = await sb.from("workouts").insert({
     started_at: new Date(wo.started).toISOString(), ended_at: new Date(wo.backfill ? wo.started + s.dur * 1000 : Date.now()).toISOString(), title: s.title,
-    note: $("#sumNote").value.trim() || null, volume_kg: s.vol, sets_done: s.sets, kcal_est: s.kcal, kcal_watch: watch > 0 ? watch : null
+    note: $("#sumNote").value.trim() || null, volume_kg: s.vol, sets_done: s.sets, cardio_min: s.cMin, kcal_est: s.kcal, kcal_watch: watch > 0 ? watch : null
   }).select().single();
   if (error) { done(); $("#sumErr").textContent = "儲存失敗（紀錄還在手機裡，可以再按一次）：" + error.message; return; }
   const rows = [];
-  wo.items.forEach((it, k) => it.sets.forEach((st, i) => { if (st.done) rows.push({
-    workout_id: w.id, exercise_id: it.ex, ex_order: k + 1, set_no: i + 1,
-    weight_kg: blank(st.w) ? null : Number(st.w), reps: parseInt(st.r, 10), done: true }); }));
+  wo.items.forEach((it, k) => { const kind = exKind(it.ex); it.sets.forEach((st, i) => { if (!st.done) return;
+    const row = { workout_id: w.id, exercise_id: it.ex, ex_order: k + 1, set_no: i + 1, done: true };
+    if (isCardio(kind)) Object.assign(row, { weight_kg: null, reps: null, minutes: num(st.m), speed_kmh: num(st.spd), incline: num(st.inc), watts: blank(st.wt) ? null : Math.round(Number(st.wt)),
+      level: CF[kind].includes("lv") && blank(st.wt) ? (parseInt(st.lv, 10) || 2) : null, kcal: st.k ?? null });
+    else Object.assign(row, { weight_kg: blank(st.w) || kind === "plyo" ? null : Number(st.w), reps: parseInt(st.r, 10) });
+    rows.push(row); }); });
   const { error: e2 } = await sb.from("workout_sets").insert(rows);
   if (e2) { await sb.from("workouts").delete().eq("id", w.id); done(); $("#sumErr").textContent = "儲存失敗（紀錄還在手機裡，可以再按一次）：" + e2.message; return; }
   done();
   if ($("#sumAsRt").checked) {
-    const items = wo.items.filter(it => it.sets.some(st => st.done)).map(it => { const d = it.sets.filter(st => st.done); return { ex: it.ex, sets: d.length, reps: it.target || String(d[d.length-1].r) }; });
+    const items = wo.items.filter(it => it.sets.some(st => st.done)).map(it => { const d = it.sets.filter(st => st.done), cd = isCardio(exKind(it.ex));
+      return { ex: it.ex, sets: d.length, reps: it.target || (cd ? String(Math.round(d.reduce((a, st) => a + (num(st.m) || 0), 0))) : String(d[d.length-1].r)) }; });
     await sb.from("routines").insert({ name: ($("#sumRtName").value.trim() || s.title).slice(0, 30), items, sort: routines.length });
     loadRoutines();
   }
@@ -1585,8 +1689,11 @@ async function loadToday(){
   trainKcalToday = list.reduce((a, w) => a + (w.kcal_watch ?? w.kcal_est ?? 0), 0);
   renderWeek();
   renderApp();
-  $("#todayTrain").innerHTML = list.length ? `<div class="card"><h3>今天的訓練</h3>${list.map(w => `<div class="kv"><span>${esc(w.title || "重訓")} · ${mmss((new Date(w.ended_at) - new Date(w.started_at)) / 1000)}</span><b>${w.sets_done} 組 · ${fmt(w.volume_kg)} kg</b></div>`).join("")}</div>` : "";
+  $("#todayTrain").innerHTML = list.length ? `<div class="card"><h3>今天的訓練</h3>${list.map(w => `<div class="kv"><span>${esc(w.title || "重訓")} · ${mmss((new Date(w.ended_at) - new Date(w.started_at)) / 1000)}</span><b>${woStat(w)}</b></div>`).join("")}</div>` : "";
 }
+// 一次訓練的摘要：只有有氧就不顯示組數和 kg
+const woStat = w => { const c = Number(w.cardio_min) || 0, parts = [];
+  if (Number(w.volume_kg) > 0 || !c) parts.push(`${w.sets_done} 組`, `${fmt(w.volume_kg)} kg`); if (c) parts.push(`有氧 ${fmtW(c)} 分`); return parts.join(" · "); };
 const dLabel = iso => { const d = new Date(iso); return `${d.getMonth()+1}/${d.getDate()} 週${"日一二三四五六"[d.getDay()]} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
 // 訓練頁「今天卡」：跟著日期條選的日子變
 let tdReq = 0;
@@ -1619,7 +1726,7 @@ async function loadHistory(){
     ${hist.length ? `<div class="td-list">${hist.map(x => `<button class="hist" data-id="${x.id}">
       <div class="d"><span>${dLabel(x.started_at)}</span><span>${mmss((new Date(x.ended_at) - new Date(x.started_at)) / 1000)}</span></div>
       <b>${esc(x.title || "重訓")}</b>
-      <div class="n">${x.sets_done} 組 · ${fmt(x.volume_kg)} kg · ${fmt(x.kcal_watch ?? x.kcal_est ?? 0)} 大卡${x.kcal_watch ? "（手錶）" : ""}</div></button>`).join("")}</div>`
+      <div class="n">${woStat(x)} · ${fmt(x.kcal_watch ?? x.kcal_est ?? 0)} kcal${x.kcal_watch ? "（手錶）" : ""}</div></button>`).join("")}</div>`
       : `<p class="muted" style="margin-top:12px">${isToday ? "點下面的部位，選動作就開始記。" : "點下面的部位，選動作就能補登這天的訓練。"}</p>`}`;
   stripMark("tr", day, hist.length > 0); updateStartButtons();
 }
@@ -1641,12 +1748,19 @@ async function openHist(id){
   $("#histBody").innerHTML = `<div class="card">
       <div class="kv"><span>時間</span><b>${dLabel(w.started_at)}，${mmss((new Date(w.ended_at) - new Date(w.started_at)) / 1000)}</b></div>
       <div class="kv"><span>完成組數</span><b>${w.sets_done} 組</b></div>
-      <div class="kv"><span>總訓練量</span><b>${fmt(w.volume_kg)} kg</b></div>
-      <div class="kv"><span>消耗</span><b>${fmt(w.kcal_watch ?? w.kcal_est ?? 0)} 大卡${w.kcal_watch ? "（手錶）" : "（估算）"}</b></div>
+      ${!Number(w.volume_kg) && Number(w.cardio_min) ? "" : `<div class="kv"><span>總訓練量</span><b>${fmt(w.volume_kg)} kg</b></div>`}
+      ${Number(w.cardio_min) ? `<div class="kv"><span>有氧</span><b>${fmtW(w.cardio_min)} 分鐘</b></div>` : ""}
+      <div class="kv"><span>消耗</span><b>${fmt(w.kcal_watch ?? w.kcal_est ?? 0)} kcal${w.kcal_watch ? "（手錶）" : "（估算）"}</b></div>
       ${w.note ? `<div class="kv"><span>備註</span><b>${esc(w.note)}</b></div>` : ""}
     </div>
-    <div class="card">${groups.map(g => `<div class="hb-ex"><b>${esc((EXMAP[g.ex] || {}).n || "已刪除的動作")}</b><div>${g.sets.map(s => `${fmtW(s.weight_kg)} kg × ${s.reps}`).join("　")}</div></div>`).join("")}</div>`;
+    <div class="card">${groups.map(g => `<div class="hb-ex"><b>${esc((EXMAP[g.ex] || {}).n || "已刪除的動作")}</b><div>${g.sets.map(s => setText(g.ex, s)).join("　")}</div></div>`).join("")}</div>`;
 };
+function setText(ex, s){
+  const kind = exKind(ex);
+  if (isCardio(kind) || s.minutes != null) return segText(kind, { m:s.minutes, spd:s.speed_kmh, inc:s.incline, wt:s.watts, lv:s.level }) + (s.kcal != null ? ` · ${fmt(Math.round(s.kcal))} kcal` : "");
+  if (s.weight_kg == null && kind === "plyo") return `${s.reps} 下`;
+  return `${fmtW(s.weight_kg)} kg × ${s.reps}`;
+}
 $("#histBack").onclick = () => { $("#histSheet").classList.add("hide"); histOpen = null; };
 $("#histDel").onclick = async () => {
   if (!histOpen || !confirm("刪除這次訓練？刪了就救不回來。")) return;
@@ -1684,11 +1798,11 @@ function loadAllSets(){
   return allSetsP || (allSetsP = (async () => {
     const out = []; let from = 0;
     for (;;) {
-      const { data, error } = await sb.from("workout_sets").select("exercise_id,weight_kg,reps,workout_id,created_at,workouts(started_at)").order("created_at").range(from, from + 999);
+      const { data, error } = await sb.from("workout_sets").select("exercise_id,weight_kg,reps,minutes,speed_kmh,kcal,workout_id,created_at,workouts(started_at)").order("created_at").range(from, from + 999);
       if (error) throw error;
       out.push(...data); if (data.length < 1000) break; from += 1000;
     }
-    allSetsCache = out.map(r => ({ ex:r.exercise_id, w: r.weight_kg === null ? null : Number(r.weight_kg), r:r.reps, wid:r.workout_id, t: new Date(r.workouts ? r.workouts.started_at : r.created_at).getTime() }));
+    allSetsCache = out.map(r => ({ ex:r.exercise_id, w: r.weight_kg === null ? null : Number(r.weight_kg), r:r.reps, m: r.minutes == null ? null : Number(r.minutes), spd: r.speed_kmh == null ? null : Number(r.speed_kmh), k: r.kcal == null ? null : Number(r.kcal), wid:r.workout_id, t: new Date(r.workouts ? r.workouts.started_at : r.created_at).getTime() }));
     return allSetsCache;
   })().catch(e => { allSetsP = null; throw e; }));
 }
@@ -1711,6 +1825,7 @@ async function renderMine(ex){
   const el = $("#exMine"); el.classList.add("hide"); el.innerHTML = "";
   let sets; try { sets = await loadAllSets(); } catch(e) { return; }
   if (!current || current.id !== ex) return;
+  if (isCardio(exKind(ex))) return renderMineCardio(el, sets, ex);
   const ss = sessionsOf(sets, ex); if (!ss.length) return;
   const best = k => ss.reduce((a, b) => b[k] > a[k] ? b : a);
   const bW = best("maxW"), bE = best("e"), bR = best("maxR"), r1 = v => Math.round(v * 2) / 2;
@@ -1727,6 +1842,31 @@ async function renderMine(ex){
   el.classList.remove("hide");
   let k = "e";
   const draw = () => lineChart($("#mineChart"), ss.map(g => ({ t:g.t, v: k === "e" ? r1(g.e) : k === "vol" ? Math.round(g.vol) : g.maxR })), k === "maxR" ? "下" : "kg");
+  $("#mineMetric").onclick = e => { const b = e.target.closest("button"); if (!b) return; k = b.dataset.k; $("#mineMetric").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); draw(); };
+  draw();
+}
+// 有氧的「我的紀錄」：每次分鐘、距離（有速度才算）、kcal
+function renderMineCardio(el, sets, ex){
+  const m = new Map();
+  sets.forEach(s => { if (s.ex !== ex || s.m == null) return; let g = m.get(s.wid); if (!g) m.set(s.wid, g = { t:s.t, min:0, km:0, k:0 });
+    g.min += s.m; g.k += s.k || 0; if (s.spd) g.km += s.spd * s.m / 60; });
+  const ss = [...m.values()].sort((a, b) => a.t - b.t); if (!ss.length) return;
+  ss.forEach(g => { g.min = Math.round(g.min * 10) / 10; g.km = Math.round(g.km * 100) / 100; g.k = Math.round(g.k); });
+  const hasKm = ss.some(g => g.km > 0), best = k => ss.reduce((a, b) => b[k] > a[k] ? b : a);
+  const bM = best("min"), bD = best("km"), bK = best("k");
+  el.innerHTML = `<h3>我的紀錄 <span class="muted" style="font-weight:700">（做過 ${ss.length} 次）</span></h3>
+    <div class="mine-stats">
+      <div><span>最長時間</span><b>${fmtW(bM.min)} 分</b><small>${md(bM.t)}</small></div>
+      <div><span>最遠距離</span><b>${hasKm ? fmtW(bD.km) + " km" : "–"}</b><small>${hasKm ? md(bD.t) : ""}</small></div>
+      <div><span>最多消耗</span><b>${fmt(bK.k)} kcal</b><small>${md(bK.t)}</small></div>
+    </div>
+    <div class="chips" id="mineMetric"><button data-k="min" class="on">分鐘</button>${hasKm ? `<button data-k="km">距離</button>` : ""}<button data-k="k">kcal</button></div>
+    <div class="chart" id="mineChart"></div>
+    <details class="mine-table"><summary>看數字表</summary><table><tr><th>日期</th><th>分鐘</th>${hasKm ? "<th>距離 km</th>" : ""}<th>kcal</th></tr>${ss.slice().reverse().map(g => `<tr><td>${md(g.t)}</td><td>${fmtW(g.min)}</td>${hasKm ? `<td>${g.km ? fmtW(g.km) : "–"}</td>` : ""}<td>${fmt(g.k)}</td></tr>`).join("")}</table></details>
+    <p class="muted" style="margin-top:8px;font-size:12px">距離＝速度 × 時間；kcal 照器材的常見算法估算（跑步機用 ACSM 公式，其他用 2024 運動消耗對照表）</p>`;
+  el.classList.remove("hide");
+  let k = "min";
+  const draw = () => lineChart($("#mineChart"), ss.map(g => ({ t:g.t, v:g[k] })), k === "min" ? "分" : k === "km" ? "km" : "kcal");
   $("#mineMetric").onclick = e => { const b = e.target.closest("button"); if (!b) return; k = b.dataset.k; $("#mineMetric").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); draw(); };
   draw();
 }
@@ -1793,7 +1933,7 @@ async function loadRoutines(){
   routines = data || [];
   $("#rtList").innerHTML = routines.length ? routines.map(r => `<div class="rt" data-id="${r.id}">
       <div class="rt-h"><b>${esc(r.name)}</b><button class="edit" data-act="edit">編輯</button><button class="btn small" data-act="go">開始</button></div>
-      <div class="n">${r.items.map(it => `${esc((EXMAP[it.ex] || {}).n || "動作")} ${it.sets}×${esc(it.reps)}`).join("、")}</div></div>`).join("")
+      <div class="n">${r.items.map(it => `${esc((EXMAP[it.ex] || {}).n || "動作")} ${isCardio(exKind(it.ex)) ? esc(it.reps) + " 分" : it.sets + "×" + esc(it.reps)}`).join("、")}</div></div>`).join("")
     : `<p class="muted" style="text-align:center;padding:16px 0">還沒有課表。用上面的新手課表，或自己建一個</p>`;
 }
 $("#rtList").onclick = e => { const b = e.target.closest("[data-act]"); if (!b) return; const r = routines.find(x => x.id === b.closest(".rt").dataset.id); if (!r) return;
@@ -1801,7 +1941,7 @@ $("#rtList").onclick = e => { const b = e.target.closest("[data-act]"); if (!b) 
 function startRoutine(r){
   if (wo) { if (!confirm("還有一個沒結束的訓練。要放棄它、改用這個課表開始嗎？")) { openWorkout(); return; } discardWorkout(); }
   $("#planSheet").classList.add("hide");
-  wo = { ...newWo(), items: r.items.filter(it => EXMAP[it.ex]).map(it => ({ ex: it.ex, target: String(it.reps), sets: Array.from({ length: it.sets }, () => ({ w:"", r:"", done:false })), prev: null })) };
+  wo = { ...newWo(), items: r.items.filter(it => EXMAP[it.ex]).map(it => ({ ex: it.ex, target: String(it.reps), sets: Array.from({ length: isCardio(exKind(it.ex)) ? 1 : it.sets }, () => isCardio(exKind(it.ex)) ? { m:String(it.reps).replace(/[^\d.]/g, "") || "", spd:"", inc:"", wt:"", lv:"2", done:false } : { w:"", r:"", done:false }), prev: null })) };
   saveDraft(); updateStartButtons(); openWorkout();
   wo.items.forEach(it => fetchPrev(it, it.ex));
 }
@@ -1812,10 +1952,11 @@ function openRoutine(r){
 }
 function renderRtItems(){
   $("#rtItems").innerHTML = rtDraft.items.map((it, k) => { const x = EXMAP[it.ex] || { n:"動作", img:[] }; return `<div class="rti" data-k="${k}">${thumb(x)}<div><b>${esc(x.n)}</b>
-      <div class="cfg"><button type="button" data-act="minus" aria-label="少一組">−</button>${it.sets} 組<button type="button" data-act="plus" aria-label="多一組">＋</button>　每組<input data-f="reps" value="${esc(it.reps)}" aria-label="每組次數">下</div></div>
+      ${isCardio(exKind(it.ex)) ? `<div class="cfg">目標<input data-f="reps" value="${esc(it.reps)}" aria-label="目標分鐘">分鐘</div></div>`
+      : `<div class="cfg"><button type="button" data-act="minus" aria-label="少一組">−</button>${it.sets} 組<button type="button" data-act="plus" aria-label="多一組">＋</button>　每組<input data-f="reps" value="${esc(it.reps)}" aria-label="每組次數">下</div></div>`}
       <button class="x" data-act="rm">移除</button></div>`; }).join("") || `<p class="muted" style="text-align:center;padding:16px 0">還沒有動作，按下面「加動作」</p>`;
 }
-function rtAddItem(id){ rtDraft.items.push({ ex:id, sets:3, reps:"8-12" }); renderRtItems(); }
+function rtAddItem(id){ rtDraft.items.push(isCardio(exKind(id)) ? { ex:id, sets:1, reps:"20" } : { ex:id, sets:3, reps:"8-12" }); renderRtItems(); }
 $("#rtItems").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b) return; const k = +b.closest(".rti").dataset.k, it = rtDraft.items[k];
   if (b.dataset.act === "minus") it.sets = Math.max(1, it.sets - 1); else if (b.dataset.act === "plus") it.sets = Math.min(10, it.sets + 1); else if (b.dataset.act === "rm") rtDraft.items.splice(k, 1);
   renderRtItems(); });
@@ -1827,7 +1968,7 @@ $("#rtSave").onclick = async () => {
   const name = $("#rtName").value.trim();
   if (!name) { $("#rtErr").textContent = "請取個課表名稱"; return; }
   if (!rtDraft.items.length) { $("#rtErr").textContent = "至少加一個動作"; return; }
-  if (rtDraft.items.some(it => !it.reps)) { $("#rtErr").textContent = "每個動作都要填次數，例如 8-12"; return; }
+  if (rtDraft.items.some(it => !it.reps)) { $("#rtErr").textContent = "每個動作都要填次數（例如 8-12）或有氧分鐘"; return; }
   const row = rtDraft.id ? { name, items: rtDraft.items } : { name, items: rtDraft.items, sort: routines.length };
   const { error } = rtDraft.id ? await sb.from("routines").update(row).eq("id", rtDraft.id) : await sb.from("routines").insert(row);
   if (error) { $("#rtErr").textContent = "儲存失敗：" + error.message; return; }
@@ -2012,7 +2153,7 @@ function sumCardHtml(list, trainKcal, title){
   const t = dayTarget(trainKcal), s = sumLogs(list), left = Math.round(t.kcal - s.kcal);
   const pct = v => Math.min(100, Math.round(v * 100)) + "%";
   const m = (lab, v, tg, col) => `<div class="macro"><span>${lab}</span><b>${Math.round(v)}<small> / ${tg} g</small></b><div class="mb"><i style="width:${pct(tg ? v / tg : 0)};background:${col}"></i></div></div>`;
-  return `${title ? `<h3>${title}</h3>` : ""}<div class="eat"><div><div class="muted">吃了</div><div class="big"><b>${fmt(Math.round(s.kcal))}</b><span>/ ${fmt(t.kcal)} 大卡</span></div></div>
+  return `${title ? `<h3>${title}</h3>` : ""}<div class="eat"><div><div class="muted">吃了</div><div class="big"><b>${fmt(Math.round(s.kcal))}</b><span>/ ${fmt(t.kcal)} kcal</span></div></div>
     <div class="left${left < 0 ? " over" : ""}"><span>${left < 0 ? "超過" : "還可以吃"}</span><b>${fmt(Math.abs(left))}</b></div></div>
     <div class="kbar"><i style="width:${pct(t.kcal ? s.kcal / t.kcal : 0)};background:${left < 0 ? "var(--danger)" : "var(--fg)"}"></i></div>
     <div class="macros">${m("蛋白質", s.p, t.p, "var(--acc)")}${m("碳水", s.c, t.c, "var(--mustard)")}${m("脂肪", s.f, t.f, "var(--olive)")}</div>`;
@@ -2045,13 +2186,13 @@ const amtLabel = x => x.unit === "g" ? `${r1(x.amount)} g` : `${r1(x.amount)} �
 function renderFood(){
   const today = isoDay(new Date()), isToday = fdDay === today, d = new Date(fdDay + "T00:00");
   renderStrip("fd"); stripMark("fd", fdDay, fdLogs.length > 0);
-  $("#fdSum").innerHTML = sumCardHtml(fdLogs, isToday ? trainKcalToday : fdTrainKcal) + (!isToday && fdTrainKcal ? `<p class="muted" style="margin-top:10px">這天有訓練，目標已加上訓練消耗 ${fmt(fdTrainKcal)} 大卡</p>` : "");
+  $("#fdSum").innerHTML = sumCardHtml(fdLogs, isToday ? trainKcalToday : fdTrainKcal) + (!isToday && fdTrainKcal ? `<p class="muted" style="margin-top:10px">這天有訓練，目標已加上訓練消耗 ${fmt(fdTrainKcal)} kcal</p>` : "");
   $("#fdMeals").innerHTML = MEALS.map(([k, n]) => {
     const items = fdLogs.filter(x => x.meal === k), s = sumLogs(items), prevItems = fdPrevLogs.filter(x => x.meal === k);
-    return `<div class="card"><div class="meal-h"><b>${n}</b><span>${items.length ? `${fmt(Math.round(s.kcal))} 大卡 · 蛋白質 ${Math.round(s.p)} g` : ""}</span></div>
+    return `<div class="card"><div class="meal-h"><b>${n}</b><span>${items.length ? `${fmt(Math.round(s.kcal))} kcal · 蛋白質 ${Math.round(s.p)} g` : ""}</span></div>
       ${items.map(x => `<button type="button" class="fi" data-log="${x.id}"><div><b>${esc(x.name)}</b><small>${x.source === "ai" ? `<span class="ai-tag">AI 估算</span>` : ""}${amtLabel(x)} · 蛋白質 ${r1(x.protein)} g</small></div><em>${fmt(Math.round(x.kcal))}</em></button>`).join("")}
       <button type="button" class="meal-add" data-meal="${k}">＋ 加${n}</button>
-      ${!items.length && prevItems.length ? `<button type="button" class="meal-copy" data-copy="${k}">複製${isToday ? "昨天" : "前一天"}的${n}（${prevItems.length} 樣 · ${fmt(Math.round(sumLogs(prevItems).kcal))} 大卡）</button>` : ""}</div>`;
+      ${!items.length && prevItems.length ? `<button type="button" class="meal-copy" data-copy="${k}">複製${isToday ? "昨天" : "前一天"}的${n}（${prevItems.length} 樣 · ${fmt(Math.round(sumLogs(prevItems).kcal))} kcal）</button>` : ""}</div>`;
   }).join("");
 }
 $("#fdMeals").addEventListener("click", e => {
@@ -2110,16 +2251,16 @@ function searchFoods(q){
 }
 function foodRow(x, last){
   if (x.kind === "d") {
-    const sz = x.shop.sizes.map(z => z.split(" ")[0]), sub = x.M && x.L ? `${sz[0]} ${x.M[0]} · ${sz[1]} ${x.L[0]} 大卡` : `${x.L ? sz[1] : sz[0]}`;
-    return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small><span class="ai-tag chain">${esc(x.shop.name)}</span>${esc(sub)}${last ? ` · 上次 ${r1(last)} 杯` : ""}</small></div><em><b>${fmt(x.kcal)}</b> 大卡<br>${x.lv === "固定" ? "每杯" : esc(x.lv)}</em></button>`;
+    const sz = x.shop.sizes.map(z => z.split(" ")[0]), sub = x.M && x.L ? `${sz[0]} ${x.M[0]} · ${sz[1]} ${x.L[0]} kcal` : `${x.L ? sz[1] : sz[0]}`;
+    return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small><span class="ai-tag chain">${esc(x.shop.name)}</span>${esc(sub)}${last ? ` · 上次 ${r1(last)} 杯` : ""}</small></div><em><b>${fmt(x.kcal)}</b> kcal<br>${x.lv === "固定" ? "每杯" : esc(x.lv)}</em></button>`;
   }
   if (x.kind === "m") {
-    const sub = x.pb ? `${x.shop.sizes[0]}一盒 · 主菜 ${x.N[0]} 大卡` : x.H ? `${x.shop.sizes[0]} · ${x.shop.sizes[1]} ${x.H[0]} 大卡` : (x.N[1] != null ? `蛋白質 ${x.N[1]} g` : "");
-    return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small><span class="ai-tag chain">${esc(x.shop.name)}</span>${esc(sub)}${last ? ` · 上次 ${r1(last)} 盒` : ""}</small></div><em><b>${fmt(Math.round(x.kcal))}</b> 大卡<br>每盒</em></button>`;
+    const sub = x.pb ? `${x.shop.sizes[0]}一盒 · 主菜 ${x.N[0]} kcal` : x.H ? `${x.shop.sizes[0]} · ${x.shop.sizes[1]} ${x.H[0]} kcal` : (x.N[1] != null ? `蛋白質 ${x.N[1]} g` : "");
+    return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small><span class="ai-tag chain">${esc(x.shop.name)}</span>${esc(sub)}${last ? ` · 上次 ${r1(last)} 盒` : ""}</small></div><em><b>${fmt(Math.round(x.kcal))}</b> kcal<br>每盒</em></button>`;
   }
   const sub = x.kind === "b" ? "條碼商品" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.kind === "c" ? "我的食物" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.kind === "e" ? (x.src === "外食估算" ? x.cat : "") + (last ? ` 上次 ${r1(last)} 份` : "") : x.cat + (last ? ` · 上次 ${r1(last)} g` : x.alias ? " · " + x.alias.split(",").slice(0, 3).join("、") : "");
   const tag = x.kind === "e" ? `<span class="ai-tag ${x.src === "外食估算" ? "" : "chain"}">${esc(eTag(x))}</span>` : "";
-  return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small>${tag}${esc(sub)}</small></div><em><b>${fmt(Math.round(x.kcal))}</b> 大卡<br>${x.kind === "t" ? "每 100 g" : x.kind === "b" ? "每份" + (x.grams ? ` ${r1(x.grams)} g` : "") : "每 " + esc(x.serving)}</em></button>`;
+  return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small>${tag}${esc(sub)}</small></div><em><b>${fmt(Math.round(x.kcal))}</b> kcal<br>${x.kind === "t" ? "每 100 g" : x.kind === "b" ? "每份" + (x.grams ? ` ${r1(x.grams)} g` : "") : "每 " + esc(x.serving)}</em></button>`;
 }
 // 搜尋欄下的分頁：★最愛｜早餐｜午餐｜晚餐｜點心｜自訂
 // 餐別分頁＝自己在那一餐記過的（吃越多次越前面），不到 10 樣就用下面的常見食物補
@@ -2191,14 +2332,14 @@ function openAmt(x, log){
   $("#amtReport").classList.toggle("hide", x.kind !== "b");
   $("#amtFav").classList.toggle("on", foodFavs.has(x.ref));
   $("#amtErr").textContent = "";
-  $("#amtPer").textContent = g ? `每 100 g：${x.kcal} 大卡、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g${x.unitG ? `。1 份約 ${x.unitG} g（衛福部資料的每單位重量）` : ""}`
-                               : `每份（${x.kind === "b" ? (x.grams ? r1(x.grams) + " g" : "1 份") : x.serving}${x.kind === "e" && x.grams ? `，約 ${x.grams} g` : ""}）：${x.kcal} 大卡、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g${x.pack > 1 ? `；一包 ${r1(x.pack)} 份` : ""}`;
+  $("#amtPer").textContent = g ? `每 100 g：${x.kcal} kcal、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g${x.unitG ? `。1 份約 ${x.unitG} g（衛福部資料的每單位重量）` : ""}`
+                               : `每份（${x.kind === "b" ? (x.grams ? r1(x.grams) + " g" : "1 份") : x.serving}${x.kind === "e" && x.grams ? `，約 ${x.grams} g` : ""}）：${x.kcal} kcal、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g${x.pack > 1 ? `；一包 ${r1(x.pack)} 份` : ""}`;
   updAmt();
   $("#amtSheet").classList.remove("hide"); $("#amtSheet").scrollTop = 0;
 }
 function updAmt(){
   const n = nutOf(amtCtx.x, parseFloat($("#amtIn").value) || 0);
-  $("#amtNut").innerHTML = [["大卡", Math.round(n.kcal)], ["蛋白質 g", n.p], ["碳水 g", n.c], ["脂肪 g", n.f]].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("");
+  $("#amtNut").innerHTML = [["kcal", Math.round(n.kcal)], ["蛋白質 g", n.p], ["碳水 g", n.c], ["脂肪 g", n.f]].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("");
 }
 $("#amtIn").addEventListener("input", updAmt);
 $("#amtQuick").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; $("#amtIn").value = b.dataset.v; updAmt(); });
@@ -2240,7 +2381,7 @@ $("#amtDelFood").onclick = async () => {
   if (foodFavs.has(x.ref)) { foodFavs.delete(x.ref); sb.from("food_favorites").delete().eq("food_ref", x.ref).then(() => {}); }
   $("#amtSheet").classList.add("hide"); renderRes();
 };
-// 飲料店：官方數字是某一個甜度（多半全糖），其他甜度＝把「可以調的糖」照比例扣掉（1 g 糖 = 4 大卡）
+// 飲料店：官方數字是某一個甜度（多半全糖），其他甜度＝把「可以調的糖」照比例扣掉（1 g 糖 = 4 kcal）
 const SW_R = { 全糖:1, 正常:1, 少糖:0.7, 少蜜:0.7, 半糖:0.5, 微糖:0.3, 一分糖:0.1, 無糖:0 };
 let dkCtx = null;
 function dkLevels(x){
@@ -2283,7 +2424,7 @@ function openDk(x, log){
   $("#dkSizeF").classList.toggle("hide", !(x.M && x.L));
   $("#dkLv").innerHTML = lvs.map(l => `<button type="button" data-v="${l}"><b>${l}</b></button>`).join("");
   $("#dkLvF").classList.toggle("hide", lvs.length < 2);
-  $("#dkTop").innerHTML = sh.top.map((t, i) => `<button type="button" data-i="${i}">＋${esc(t[0])} <small>${t[1]} 大卡</small></button>`).join("");
+  $("#dkTop").innerHTML = sh.top.map((t, i) => `<button type="button" data-i="${i}">＋${esc(t[0])} <small>${t[1]} kcal</small></button>`).join("");
   $("#dkTopF").classList.toggle("hide", !sh.top.length);
   setSeg("meal", log ? log.meal : addMeal);
   $("#dkSave").textContent = log ? "儲存" : "加入"; $("#dkSave").disabled = false;
@@ -2304,8 +2445,8 @@ function updDk(){
   $("#dkTag").className = "ai-tag" + (r.official ? " chain" : "");
   $("#dkSugar").textContent = `糖 ${Math.round(r.sugar * c.n)} g${c.n !== 1 ? ` · ${r1(c.n)} 杯` : ""}`;
   const o = c.size === "M" ? x.M : x.L, osz = sh.sizes[c.size === "M" ? 0 : 1];
-  $("#dkPer").innerHTML = `官方數字：${esc(osz)}${x.lv === "固定" ? "" : esc(x.lv)} ${o[0]} 大卡、糖 ${o[1]} g${x.one && c.size === "L" ? `；一分糖 ${x.one[0]} 大卡、糖 ${x.one[1]} g` : ""}。<br>`
-    + (x.lv === "固定" ? "這杯甜度固定。" : x.add ? "其他甜度只扣店家加的糖（材料本身的糖照算）。" : "其他甜度用官方糖量照比例扣掉（1 g 糖 = 4 大卡），實際會因店家調法略有差異。")
+  $("#dkPer").innerHTML = `官方數字：${esc(osz)}${x.lv === "固定" ? "" : esc(x.lv)} ${o[0]} kcal、糖 ${o[1]} g${x.one && c.size === "L" ? `；一分糖 ${x.one[0]} kcal、糖 ${x.one[1]} g` : ""}。<br>`
+    + (x.lv === "固定" ? "這杯甜度固定。" : x.add ? "其他甜度只扣店家加的糖（材料本身的糖照算）。" : "其他甜度用官方糖量照比例扣掉（1 g 糖 = 4 kcal），實際會因店家調法略有差異。")
     + `店家只公布熱量和糖，所以蛋白質、脂肪記 0，碳水記糖量。<br>資料來源：${esc(sh.src)}`;
 }
 $("#dkSize").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { dkCtx.c.size = b.dataset.v; updDk(); } });
@@ -2343,7 +2484,7 @@ $("#dkDel").onclick = async () => {
   if (error) { $("#dkErr").textContent = "刪除失敗：" + error.message; return; }
   $("#dkSheet").classList.add("hide"); loadFoodDay(); renderWeek();
 };
-// 健康餐盒：營養一律 [大卡, 蛋白質, 碳水, 脂肪]，官方沒公布的是 null（記 0）
+// 健康餐盒：營養一律 [kcal, 蛋白質, 碳水, 脂肪]，官方沒公布的是 null（記 0）
 let mbCtx = null;
 const mbAdd = (a, b, k = 1) => a.map((v, i) => v == null || b[i] == null ? null : v + b[i] * k);
 function mbCalc(x, c){
@@ -2384,9 +2525,9 @@ function openMb(x, log){
   $("#mbShop").textContent = sh.name; $("#mbName").textContent = x.pb ? "自己組一盒" : x.name;
   $("#mbSize").innerHTML = sh.sizes.map((n, i) => `<button type="button" data-v="${i ? "H" : "N"}"><b>${esc(n)}</b></button>`).join("");
   $("#mbSizeF").classList.toggle("hide", !(x.pb || x.H));
-  $("#mbMain").innerHTML = x.pb ? mbPbMains().map(m => `<button type="button" data-r="${esc(m.ref)}">${esc(m.name)} <small>${m.N[0]} 大卡</small></button>`).join("") : "";
+  $("#mbMain").innerHTML = x.pb ? mbPbMains().map(m => `<button type="button" data-r="${esc(m.ref)}">${esc(m.name)} <small>${m.N[0]} kcal</small></button>`).join("") : "";
   $("#mbMainF").classList.toggle("hide", !x.pb);
-  $("#mbEx").innerHTML = x.pb ? MBPB.extras.map((e, i) => `<button type="button" data-i="${i}">＋${esc(e[0])} <small>${e[1]} 大卡</small></button>`).join("") : "";
+  $("#mbEx").innerHTML = x.pb ? MBPB.extras.map((e, i) => `<button type="button" data-i="${i}">＋${esc(e[0])} <small>${e[1]} kcal</small></button>`).join("") : "";
   $("#mbExF").classList.toggle("hide", !x.pb);
   setSeg("meal", log ? log.meal : addMeal);
   $("#mbSave").textContent = log ? "儲存" : "加入"; $("#mbSave").disabled = false;
@@ -2399,7 +2540,7 @@ function openMb(x, log){
 function updMb(){
   const { x, c } = mbCtx, sh = x.shop;
   setSeg("mbSize", c.size);
-  $("#mbMain").querySelectorAll("button").forEach(b => { const k = c.mains[b.dataset.r] || 0; b.classList.toggle("on", k > 0); const s = b.querySelector("small"); s.textContent = (k > 1 ? "×" + k + " · " : "") + FOODMAP[b.dataset.r].N[0] * Math.max(k, 1) + " 大卡"; });
+  $("#mbMain").querySelectorAll("button").forEach(b => { const k = c.mains[b.dataset.r] || 0; b.classList.toggle("on", k > 0); const s = b.querySelector("small"); s.textContent = (k > 1 ? "×" + k + " · " : "") + FOODMAP[b.dataset.r].N[0] * Math.max(k, 1) + " kcal"; });
   $("#mbEx").querySelectorAll("button").forEach(b => b.classList.toggle("on", c.ex.includes(Number(b.dataset.i))));
   $("#mbN").querySelectorAll("button").forEach(b => b.classList.toggle("on", Number(b.dataset.v) === c.n));
   const t = mbCalc(x, c), none = !Object.keys(c.mains).length && x.pb;
@@ -2475,7 +2616,7 @@ $("#mSaveBtn").onclick = async () => {
   const name = $("#mName").value.trim(), num = id => { const v = parseFloat($(id).value); return v > 0 ? r1(v) : 0; };
   const n = { kcal:num("#mKcal"), p:num("#mP"), c:num("#mC"), f:num("#mF") };
   if (!n.kcal) n.kcal = r1(n.p * 4 + n.c * 4 + n.f * 9);
-  const bad = !name ? "請填名稱" : !n.kcal ? "至少要填熱量，或蛋白質／碳水／脂肪其中一個" : n.kcal > 5000 ? "熱量請填 5000 大卡以內" : "";
+  const bad = !name ? "請填名稱" : !n.kcal ? "至少要填熱量，或蛋白質／碳水／脂肪其中一個" : n.kcal > 5000 ? "熱量請填 5000 kcal以內" : "";
   if (bad) { $("#mErr").textContent = bad; return; }
   const log = manCtx.log, meal = segVal.meal || addMeal;
   const row = { meal, name:name.slice(0, 60), kcal:n.kcal, protein:n.p, carbs:n.c, fat:n.f };
@@ -2584,18 +2725,18 @@ const scaled = (x, g) => { const k = g / x.base.g; return { kcal: r1(x.base.kcal
 function renderAiItems(){
   $("#aiItems").innerHTML = aiCtx.items.map((x, i) => { const n = scaled(x, x.grams);
     return `<div class="ai-item" data-i="${i}"><div class="ai-item-h"><input data-f="name" value="${esc(x.name)}" maxlength="60" aria-label="名稱"><button type="button" class="x" data-del="${i}">刪除</button></div>
-      <div class="ai-item-b"><span class="g"><input data-f="grams" type="number" inputmode="decimal" value="${r1(x.grams)}" aria-label="克數"> g</span><em><b>${Math.round(n.kcal)}</b> 大卡<br>蛋白質 ${n.protein} · 碳水 ${n.carbs} · 脂肪 ${n.fat}</em></div></div>`; }).join("");
+      <div class="ai-item-b"><span class="g"><input data-f="grams" type="number" inputmode="decimal" value="${r1(x.grams)}" aria-label="克數"> g</span><em><b>${Math.round(n.kcal)}</b> kcal<br>蛋白質 ${n.protein} · 碳水 ${n.carbs} · 脂肪 ${n.fat}</em></div></div>`; }).join("");
   updAiTotal();
 }
 function updAiTotal(){
   const t = aiCtx.items.reduce((a, x) => { const n = scaled(x, x.grams); return { k: a.k + n.kcal, p: a.p + n.protein }; }, { k:0, p:0 });
-  $("#aiTotal").innerHTML = `<span>合計 ${aiCtx.items.length} 樣</span><span>${fmt(Math.round(t.k))} 大卡 · 蛋白質 ${Math.round(t.p)} g</span>`;
+  $("#aiTotal").innerHTML = `<span>合計 ${aiCtx.items.length} 樣</span><span>${fmt(Math.round(t.k))} kcal · 蛋白質 ${Math.round(t.p)} g</span>`;
   $("#aiSave").disabled = !aiCtx.items.length;
 }
 $("#aiItems").addEventListener("input", e => {
   const box = e.target.closest("[data-i]"); if (!box) return; const x = aiCtx.items[+box.dataset.i];
   if (e.target.dataset.f === "name") x.name = e.target.value;
-  if (e.target.dataset.f === "grams") { x.grams = parseFloat(e.target.value) || 0; const n = scaled(x, x.grams); box.querySelector("em").innerHTML = `<b>${Math.round(n.kcal)}</b> 大卡<br>蛋白質 ${n.protein} · 碳水 ${n.carbs} · 脂肪 ${n.fat}`; updAiTotal(); }
+  if (e.target.dataset.f === "grams") { x.grams = parseFloat(e.target.value) || 0; const n = scaled(x, x.grams); box.querySelector("em").innerHTML = `<b>${Math.round(n.kcal)}</b> kcal<br>蛋白質 ${n.protein} · 碳水 ${n.carbs} · 脂肪 ${n.fat}`; updAiTotal(); }
 });
 $("#aiItems").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; aiCtx.items.splice(+b.dataset.del, 1); renderAiItems(); });
 $("#aiSave").onclick = async () => {
@@ -2863,7 +3004,7 @@ async function loadReports(){
   reports = data || [];
   $('.tabs [data-go="me"]').classList.toggle("dot", reports.length > 0);
   $("#adminReports").innerHTML = reports.length ? `<div class="kv"><span>條碼回報</span><b style="color:var(--danger)">${reports.length} 筆待確認</b></div>` + reports.map(r => { const b = r.barcodes || {};
-    return `<div class="inv" style="display:block"><b>${esc(b.name || r.code)}</b><div class="muted">每份 ${r1(b.kcal)} 大卡、蛋白質 ${r1(b.protein)}、碳水 ${r1(b.carbs)}、脂肪 ${r1(b.fat)}（${esc(BC_SRC[b.source] || "")}）</div><div style="margin:4px 0">回報：「${esc(r.note)}」</div><button type="button" data-fix="${r.id}" style="color:var(--acc-d)">改數字</button><button type="button" data-ok="${r.id}">沒問題，關掉</button></div>`; }).join("") : "";
+    return `<div class="inv" style="display:block"><b>${esc(b.name || r.code)}</b><div class="muted">每份 ${r1(b.kcal)} kcal、蛋白質 ${r1(b.protein)}、碳水 ${r1(b.carbs)}、脂肪 ${r1(b.fat)}（${esc(BC_SRC[b.source] || "")}）</div><div style="margin:4px 0">回報：「${esc(r.note)}」</div><button type="button" data-fix="${r.id}" style="color:var(--acc-d)">改數字</button><button type="button" data-ok="${r.id}">沒問題，關掉</button></div>`; }).join("") : "";
 }
 $("#adminReports").addEventListener("click", async e => {
   const fx = e.target.closest("[data-fix]"), ok = e.target.closest("[data-ok]");
@@ -2872,7 +3013,7 @@ $("#adminReports").addEventListener("click", async e => {
 });
 
 // ── 體態：體重、體脂、InBody ──
-const IB_F = [["weight_kg","體重","kg",0],["smm_kg","骨骼肌重","kg",1],["fat_kg","體脂肪重","kg",-1],["pbf","體脂率","%",-1],["vfl","內臟脂肪等級","",-1],["bmr","基礎代謝","大卡",1],["score","InBody 分數","分",1]];
+const IB_F = [["weight_kg","體重","kg",0],["smm_kg","骨骼肌重","kg",1],["fat_kg","體脂肪重","kg",-1],["pbf","體脂率","%",-1],["vfl","內臟脂肪等級","",-1],["bmr","基礎代謝","kcal",1],["score","InBody 分數","分",1]];
 const IB_SEG = [["seg_ra","右手"],["seg_la","左手"],["seg_tr","軀幹"],["seg_rl","右腳"],["seg_ll","左腳"]];
 const IB_RANGE = { weight_kg:[20,300], smm_kg:[5,100], fat_kg:[1,200], pbf:[2,70], vfl:[1,30], bmr:[600,4000], score:[20,120], seg_ra:[0.1,20], seg_la:[0.1,20], seg_tr:[0.1,80], seg_rl:[0.1,40], seg_ll:[0.1,40] };
 const IB_INT = new Set(["vfl","bmr","score"]);
