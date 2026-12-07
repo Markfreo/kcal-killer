@@ -446,6 +446,12 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
 .ai-item-h .x{border:0;background:none;color:var(--mute);font-weight:800;padding:8px;cursor:pointer}
 .ai-item-b{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute);font-weight:700}
 .ai-item-b .g{display:flex;align-items:center;gap:4px}
+.ai-por{display:flex;gap:6px;margin-top:8px}.ai-por button{flex:1;min-height:40px;border:2px solid var(--line);background:#fff;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;color:var(--fg)}
+.ai-por button.on{border-color:var(--acc);background:#fbeee6;color:var(--acc-d)}
+.ai-sug{margin-top:8px;display:flex;flex-direction:column;gap:6px}.ai-sug:empty{display:none}
+.ai-sug p{font-size:12px;font-weight:800;color:var(--mute)}
+.ai-sug button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:800;cursor:pointer;color:var(--fg)}
+.ai-sug button small{color:var(--mute);font-weight:700;white-space:nowrap}.ai-sug button.redo{border-style:dashed;justify-content:center;color:var(--acc-d)}
 .ai-item-b .g input{width:76px;height:38px;border-radius:10px;border:2px solid var(--line);background:#fff;text-align:center;font-size:16px;font-weight:800}
 .ai-item-b em{font-style:normal;margin-left:auto;text-align:right;line-height:1.4}.ai-item-b em b{font:var(--num);font-size:18px;color:var(--fg)}
 .ai-item input:focus{outline:none;border-color:var(--acc)}
@@ -776,7 +782,8 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
       <span style="width:44px"></span>
     </div>
     <div class="sheet-body">
-      <div class="field"><label for="mName">名稱</label><input id="mName" maxlength="40" placeholder="例如：雞腿便當、乳清蛋白一匙"></div>
+      <div class="field"><label for="mName">名稱</label><input id="mName" maxlength="40" placeholder="例如：雞腿便當、乳清蛋白一匙"><div class="ai-sug" id="mSug"></div></div>
+      <div class="field hide" id="mPortion"><label for="mG">份量（AI 原本估 <span id="mFull"></span> g 是 1 份）</label><div class="unit-in"><input id="mG" type="number" inputmode="decimal" min="0"><span>g</span></div><div class="ai-por" id="mPor"></div></div>
       <div class="two">
         <div class="field"><label for="mKcal">熱量</label><div class="unit-in"><input id="mKcal" type="number" inputmode="decimal" min="0"><span>kcal</span></div></div>
         <div class="field"><label for="mP">蛋白質</label><div class="unit-in"><input id="mP" type="number" inputmode="decimal" min="0"><span>g</span></div></div>
@@ -2761,9 +2768,32 @@ function openMan(log){
   $("#mSave").checked = false; $("#mServWrap").classList.add("hide"); $("#mServ").value = "1 份";
   $("#mSaveBtn").textContent = log ? "儲存" : "加入"; $("#mSaveBtn").disabled = false;
   $("#mDel").classList.toggle("hide", !log);
-  $("#mErr").textContent = "";
+  $("#mErr").textContent = ""; $("#mSug").innerHTML = "";
+  // AI 估的紀錄：可以調份量，改名稱可以從資料庫換或讓 AI 重算
+  const ai = !!(log && log.source === "ai" && log.unit === "g" && Number(log.amount) > 0);
+  manCtx.ai = ai;
+  if (ai) {
+    const g = Number(log.amount);
+    manCtx.full = Number(log.ai_grams) > 0 ? Number(log.ai_grams) : g;
+    manCtx.base = { g, kcal:Number(log.kcal) || 0, protein:Number(log.protein) || 0, carbs:Number(log.carbs) || 0, fat:Number(log.fat) || 0 };
+    manCtx.lastName = log.name;
+    $("#mFull").textContent = r1(manCtx.full); $("#mG").value = r1(g); $("#mPor").innerHTML = porHtml(manCtx.full, g);
+  }
+  $("#mPortion").classList.toggle("hide", !ai);
   $("#manSheet").classList.remove("hide"); $("#manSheet").scrollTop = 0;
 }
+function manFill(){
+  const g = parseFloat($("#mG").value) || 0, n = scaled({ base: manCtx.base }, g);
+  $("#mKcal").value = n.kcal || ""; $("#mP").value = n.protein || ""; $("#mC").value = n.carbs || ""; $("#mF").value = n.fat || "";
+  $("#mPor").innerHTML = porHtml(manCtx.full, g);
+}
+$("#mG").addEventListener("input", () => { if (manCtx && manCtx.ai) manFill(); });
+$("#mPor").addEventListener("click", e => { const b = e.target.closest("[data-por]"); if (!b || !manCtx.ai) return; $("#mG").value = r1(manCtx.full * +b.dataset.por); manFill(); });
+wireRename($("#mName"), $("#mSug"), {
+  lastName: () => manCtx && manCtx.ai ? manCtx.lastName : $("#mName").value.trim(),
+  grams: () => parseFloat($("#mG").value) || manCtx.full,
+  apply: (b, nm) => { manCtx.base = b; manCtx.lastName = nm; manFill(); },
+});
 $("#addMan").onclick = () => openMan(null);
 $("#manBack").onclick = () => $("#manSheet").classList.add("hide");
 $("#mSave").onchange = () => $("#mServWrap").classList.toggle("hide", !$("#mSave").checked);
@@ -2777,7 +2807,14 @@ $("#mSaveBtn").onclick = async () => {
   const row = { meal, name:name.slice(0, 60), kcal:n.kcal, protein:n.p, carbs:n.c, fat:n.f };
   $("#mSaveBtn").disabled = true;
   let error;
-  if (log) ({ error } = await sb.from("food_logs").update(row).eq("id", log.id));
+  if (log && manCtx.ai) {
+    const g = parseFloat($("#mG").value);
+    if (!(g > 0 && g <= 5000)) { $("#mSaveBtn").disabled = false; $("#mErr").textContent = "份量請填 1～5000 克"; return; }
+    Object.assign(row, { amount:r1(g), ai_grams:r1(manCtx.full) });
+    ({ error } = await sb.from("food_logs").update(row).eq("id", log.id));
+    if (noAiCol(error)) { delete row.ai_grams; ({ error } = await sb.from("food_logs").update(row).eq("id", log.id)); }
+  }
+  else if (log) ({ error } = await sb.from("food_logs").update(row).eq("id", log.id));
   else {
     let ref = null, source = "manual";
     if ($("#mSave").checked) {
@@ -2869,7 +2906,7 @@ async function runAi(body){
   try {
     const d = await aiFetch("/analyze", { method:"POST", body: JSON.stringify(body) });
     if (aiStatus) { aiStatus.remaining = d.remaining; renderAiRow(); }
-    aiCtx.items = (d.items || []).map(x => ({ ...x, base: { g: Number(x.grams) || 1, kcal: +x.kcal, protein: +x.protein, carbs: +x.carbs, fat: +x.fat } }));
+    aiCtx.items = (d.items || []).map(x => ({ ...x, full: Number(x.grams) || 1, lastName: x.name, base: { g: Number(x.grams) || 1, kcal: +x.kcal, protein: +x.protein, carbs: +x.carbs, fat: +x.fat } }));
     $("#aiNote").textContent = d.note || "";
     if (!aiCtx.items.length) { $("#aiErr").textContent = d.note || "AI 沒認出食物，換一張照片或改用打字／手動輸入"; return; }
     renderAiItems(); $("#aiResult").classList.remove("hide");
@@ -2877,10 +2914,64 @@ async function runAi(body){
   finally { $("#aiLoading").classList.add("hide"); $("#aiGo").disabled = false; }
 }
 const scaled = (x, g) => { const k = g / x.base.g; return { kcal: r1(x.base.kcal * k), protein: r1(x.base.protein * k), carbs: r1(x.base.carbs * k), fat: r1(x.base.fat * k) }; };
+// 份量按鈕：以 AI 原本估的那一整份為 1
+const POR = [[0.25, "¼"], [0.5, "½"], [0.75, "¾"], [1, "1"]];
+const porHtml = (full, g) => POR.map(([k, l]) => `<button type="button" data-por="${k}"${Math.abs(g - full * k) < 0.6 ? ' class="on"' : ""} aria-label="${l} 份">${l}</button>`).join("");
+// 改名稱 → 先找資料庫，找不到再讓 AI 重算；份量保留原本的克數
+// 資料庫的食物換成「每多少克有多少營養」；沒有克數的（例如 7-11 只公布熱量的、手搖飲）就當作現在這份
+function foodBase(x, g){
+  const v = { kcal:+x.kcal || 0, protein:+x.p || 0, carbs:+x.c || 0, fat:+x.f || 0 };
+  if (x.kind === "t") return { g:100, ...v };
+  if (x.grams > 0) return { g:+x.grams, ...v };
+  return { g: g || 1, ...v };
+}
+const sugLine = x => x.kind === "t" ? `每 100 g ${Math.round(x.kcal)} kcal` : x.grams > 0 ? `${r1(x.grams)} g ${Math.round(x.kcal)} kcal` : `1 份 ${Math.round(x.kcal)} kcal`;
+function sugHtml(name){
+  const q = name.trim(); if (!q) return "";
+  const res = searchFoods(q).filter(x => x.kind !== "d").slice(0, 4);
+  return (res.length ? `<p>從資料庫換成：</p>` + res.map(x => `<button type="button" data-sug="${esc(x.ref)}"><span>${esc(x.name)}</span><small>${sugLine(x)}</small></button>`).join("") : `<p>資料庫找不到「${esc(q)}」</p>`)
+    + `<button type="button" class="redo" data-redo="1">🔄 讓 AI 重算「${esc(q)}」（用 1 次打字額度）</button>`;
+}
+async function aiRedo(name, g){
+  const d = await aiFetch("/analyze", { method:"POST", body: JSON.stringify({ mode:"text", text:`${name.trim()} 約 ${Math.round(g)} g` }) });
+  if (aiStatus) { aiStatus.remaining = d.remaining; renderAiRow(); }
+  const it = d.items || []; if (!it.length) throw new Error(d.note || "AI 沒算出來，換個說法試試");
+  const t = it.reduce((a, x) => ({ g:a.g + (+x.grams || 0), kcal:a.kcal + (+x.kcal || 0), protein:a.protein + (+x.protein || 0), carbs:a.carbs + (+x.carbs || 0), fat:a.fat + (+x.fat || 0) }), { g:0, kcal:0, protein:0, carbs:0, fat:0 });
+  if (!(t.g > 0)) t.g = g || 1;
+  return t;
+}
+// 名稱輸入框打字後，下面列出建議（停 0.3 秒才找，打字不卡）
+function wireRename(input, box, ctx){
+  let tm;
+  input.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(() => { box.innerHTML = input.value.trim() && input.value.trim() !== ctx.lastName() ? sugHtml(input.value) : ""; }, 300); });
+  box.addEventListener("click", async e => {
+    const s = e.target.closest("[data-sug]"), r = e.target.closest("[data-redo]");
+    if (s) { const x = getFood(s.dataset.sug); if (!x) return; input.value = x.name.slice(0, 40); ctx.apply(foodBase(x, ctx.grams()), x.name); box.innerHTML = ""; return; }
+    if (r) {
+      r.disabled = true; r.textContent = "AI 計算中…";
+      try { const b = await aiRedo(input.value, ctx.grams()); ctx.apply(b, input.value.trim()); box.innerHTML = ""; }
+      catch(err) { r.disabled = false; r.textContent = "🔄 再試一次"; box.insertAdjacentHTML("afterbegin", `<p class="err" style="margin:0">${esc(err.message)}</p>`); }
+    }
+  });
+}
 function renderAiItems(){
   $("#aiItems").innerHTML = aiCtx.items.map((x, i) => { const n = scaled(x, x.grams);
     return `<div class="ai-item" data-i="${i}"><div class="ai-item-h"><input data-f="name" value="${esc(x.name)}" maxlength="60" aria-label="名稱"><button type="button" class="x" data-del="${i}">刪除</button></div>
-      <div class="ai-item-b"><span class="g"><input data-f="grams" type="number" inputmode="decimal" value="${r1(x.grams)}" aria-label="克數"> g</span><em><b>${Math.round(n.kcal)}</b> kcal<br>蛋白質 ${n.protein} · 碳水 ${n.carbs} · 脂肪 ${n.fat}</em></div></div>`; }).join("");
+      <div class="ai-sug"></div>
+      <div class="ai-item-b"><span class="g"><input data-f="grams" type="number" inputmode="decimal" value="${r1(x.grams)}" aria-label="克數"> g</span><em><b>${Math.round(n.kcal)}</b> kcal<br>蛋白質 ${n.protein} · 碳水 ${n.carbs} · 脂肪 ${n.fat}</em></div>
+      <div class="ai-por">${porHtml(x.full, x.grams)}</div></div>`; }).join("");
+  document.querySelectorAll("#aiItems .ai-item").forEach(box => {
+    const x = aiCtx.items[+box.dataset.i];
+    wireRename(box.querySelector('[data-f="name"]'), box.querySelector(".ai-sug"), { lastName: () => x.lastName, grams: () => x.grams,
+      apply: (b, nm) => { x.base = b; x.name = nm; x.lastName = nm; updAiItem(box, x); } });
+  });
+  updAiTotal();
+}
+function updAiItem(box, x){
+  const n = scaled(x, x.grams);
+  box.querySelector("em").innerHTML = `<b>${Math.round(n.kcal)}</b> kcal<br>蛋白質 ${n.protein} · 碳水 ${n.carbs} · 脂肪 ${n.fat}`;
+  box.querySelector('[data-f="grams"]').value = r1(x.grams);
+  box.querySelector(".ai-por").innerHTML = porHtml(x.full, x.grams);
   updAiTotal();
 }
 function updAiTotal(){
@@ -2891,15 +2982,22 @@ function updAiTotal(){
 $("#aiItems").addEventListener("input", e => {
   const box = e.target.closest("[data-i]"); if (!box) return; const x = aiCtx.items[+box.dataset.i];
   if (e.target.dataset.f === "name") x.name = e.target.value;
-  if (e.target.dataset.f === "grams") { x.grams = parseFloat(e.target.value) || 0; const n = scaled(x, x.grams); box.querySelector("em").innerHTML = `<b>${Math.round(n.kcal)}</b> kcal<br>蛋白質 ${n.protein} · 碳水 ${n.carbs} · 脂肪 ${n.fat}`; updAiTotal(); }
+  if (e.target.dataset.f === "grams") { x.grams = parseFloat(e.target.value) || 0; const n = scaled(x, x.grams); box.querySelector("em").innerHTML = `<b>${Math.round(n.kcal)}</b> kcal<br>蛋白質 ${n.protein} · 碳水 ${n.carbs} · 脂肪 ${n.fat}`; box.querySelector(".ai-por").innerHTML = porHtml(x.full, x.grams); updAiTotal(); }
 });
-$("#aiItems").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; aiCtx.items.splice(+b.dataset.del, 1); renderAiItems(); });
+$("#aiItems").addEventListener("click", e => {
+  const p = e.target.closest("[data-por]");
+  if (p) { const box = p.closest("[data-i]"), x = aiCtx.items[+box.dataset.i]; x.grams = r1(x.full * +p.dataset.por); updAiItem(box, x); return; }
+  const b = e.target.closest("[data-del]"); if (!b) return; aiCtx.items.splice(+b.dataset.del, 1); renderAiItems();
+});
+// 資料庫還沒有 ai_grams 欄位時，不帶這個欄位再存一次
+const noAiCol = err => err && /ai_grams/.test(err.message || "");
 $("#aiSave").onclick = async () => {
   const meal = segVal.meal || addMeal;
-  const rows = aiCtx.items.filter(x => x.grams > 0 && x.name.trim()).map(x => ({ eaten_on: fdDay, meal, name: x.name.trim().slice(0, 60), food_ref: null, amount: r1(x.grams), unit: "g", ...scaled(x, x.grams), source: "ai" }));
+  const rows = aiCtx.items.filter(x => x.grams > 0 && x.name.trim()).map(x => ({ eaten_on: fdDay, meal, name: x.name.trim().slice(0, 60), food_ref: null, amount: r1(x.grams), unit: "g", ...scaled(x, x.grams), source: "ai", ai_grams: r1(x.full) }));
   if (!rows.length) { $("#aiErr").textContent = "沒有可以加入的項目"; return; }
   $("#aiSave").disabled = true;
-  const { error } = await sb.from("food_logs").insert(rows);
+  let { error } = await sb.from("food_logs").insert(rows);
+  if (noAiCol(error)) ({ error } = await sb.from("food_logs").insert(rows.map(({ ai_grams, ...r }) => r)));
   $("#aiSave").disabled = false;
   if (error) { $("#aiErr").textContent = "儲存失敗：" + error.message; return; }
   $("#aiSheet").classList.add("hide");
