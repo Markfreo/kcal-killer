@@ -2154,6 +2154,13 @@ function loadFoods(){
                  kcal:box[0], p:box[1] || 0, c:box[2] || 0, f:box[3] || 0, serving:"1 盒" };
       });
       FOODS = mb.concat(FOODS);
+    }).then(() => fetch("market.json?v=1").then(r => r.ok ? r.json() : { stores:[], items:[] }).catch(() => ({ stores:[], items:[] }))).then(mk => {
+      // 超市：生鮮（g）照每 100 g 算、一份是包裝上的份量；包裝食品和熟食（s）照份算
+      const mi = mk.items.map(a => {
+        const st = mk.stores[a[0]], id = st.id + "-" + a[1], o = { name:a[2], cat:st.name, store:st.name, alias:st.alias, src:st.src, kcal:a[6], p:a[7], c:a[8], f:a[9] };
+        return a[3] === "g" ? { ...o, ref:"t:" + id, kind:"t", unitG:a[5] } : { ...o, ref:"e:" + id, kind:"e", serving:a[4].replace(/（.*?）/, ""), grams:a[5] };
+      });
+      FOODS = mi.concat(FOODS);
       FOODS.forEach(x => FOODMAP[x.ref] = x);
     });
   }).catch(e => { foodsP = null; throw e; }));
@@ -2298,7 +2305,7 @@ function foodRow(x, last){
     const sub = x.pb ? `${x.shop.sizes[0]}一盒 · 主菜 ${x.N[0]} kcal` : x.H ? `${x.shop.sizes[0]} · ${x.shop.sizes[1]} ${x.H[0]} kcal` : (x.N[1] != null ? `蛋白質 ${x.N[1]} g` : "");
     return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small><span class="ai-tag chain">${esc(x.shop.name)}</span>${esc(sub)}${last ? ` · 上次 ${r1(last)} 盒` : ""}</small></div><em><b>${fmt(Math.round(x.kcal))}</b> kcal<br>每盒</em></button>`;
   }
-  const sub = x.kind === "b" ? "條碼商品" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.kind === "c" ? "我的食物" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.kind === "e" ? (x.src === "外食估算" ? x.cat : "") + (last ? ` 上次 ${r1(last)} 份` : "") : x.cat + (last ? ` · 上次 ${r1(last)} g` : x.alias ? " · " + x.alias.split(",").slice(0, 3).join("、") : "");
+  const sub = x.kind === "b" ? "條碼商品" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.kind === "c" ? "我的食物" + (last ? ` · 上次 ${r1(last)} 份` : "") : x.kind === "e" ? (x.src === "外食估算" ? x.cat : "") + (last ? ` 上次 ${r1(last)} 份` : "") : x.cat + (last ? ` · 上次 ${r1(last)} g` : x.alias && !x.store ? " · " + x.alias.split(",").slice(0, 3).join("、") : "");
   const tag = x.kind === "e" ? `<span class="ai-tag ${x.src === "外食估算" ? "" : "chain"}">${esc(eTag(x))}</span>` : "";
   return `<button type="button" class="fr" data-ref="${esc(x.ref)}"><div><b>${foodFavs.has(x.ref) ? "★ " : ""}${esc(x.name)}</b><small>${tag}${esc(sub)}</small></div><em><b>${fmt(Math.round(x.kcal))}</b> kcal<br>${x.kind === "t" ? "每 100 g" : x.kind === "b" ? "每份" + (x.grams ? ` ${r1(x.grams)} g` : "") : "每 " + esc(x.serving)}</em></button>`;
 }
@@ -2317,7 +2324,7 @@ const SUB_ORDER = {
   早餐:["早餐店","便利商店"], 便利商店:["7-11","全家","估算"], 便當:["雞肉","豬肉","牛肉","海鮮","其他"],
   麵類:["湯麵","乾麵","義大利麵"], 小吃:["炸物","湯羹","鍋物","其他"], 速食:["麥當勞","摩斯","肯德基"], 健康餐:["沙拉"],
   飲料:["一般飲料"], 甜點零食:["甜品","糕餅點心"],
-  原食材:["肉類","蛋類","魚貝類","豆類","乳品類","穀物類","澱粉類","蔬菜類","水果類","菇類","藻類","堅果及種子類","油脂類","調味料及香辛料類","糖類","加工調理食品及其他類"],
+  原食材:["好市多","全聯","萬家福","肉類","蛋類","魚貝類","豆類","乳品類","穀物類","澱粉類","蔬菜類","水果類","菇類","藻類","堅果及種子類","油脂類","調味料及香辛料類","糖類","加工調理食品及其他類"],
 };
 const CVS = new Set(["7-11","全家"]);
 const cvsSub = n => /三明治|土司|(?<!米)堡/.test(n) ? "三明治" : /飯糰|手卷|握便當|壽司|米堡/.test(n) ? "飯糰手卷" : /沙拉/.test(n) ? "沙拉" : /麵/.test(n) ? "麵"
@@ -2326,6 +2333,7 @@ const meatSub = n => /牛/.test(n) ? "牛肉" : /魚|蝦|鰻|蛤|海鮮|壽司|�
 const noodleSub = n => /義大利/.test(n) ? "義大利麵" : /乾|炸醬|麻醬|涼麵|炒|拌/.test(n) ? "乾麵" : "湯麵";
 // 一樣食物可以出現在好幾個分類（例如全家的飯糰同時在「便利商店」和「早餐」）
 function foodCats(x){
+  if (x.store) return [["原食材", x.store]];
   if (x.kind === "d") return [["飲料", x.shop.name]];
   if (x.kind === "m") return [["健康餐", x.shop.name]];
   if (x.kind === "t") return x.cat === "糕餅點心類" ? [["甜點零食", "糕餅點心"]] : x.cat === "飲料類" ? [["飲料", "一般飲料"]] : [["原食材", x.cat]];
@@ -2477,7 +2485,7 @@ function openAmt(x, log){
   const g = x.kind === "t";
   $("#amtTitle").textContent = log ? "修改" : "加到" + MEAL_N[addMeal];
   $("#amtName").textContent = x.name;
-  $("#amtSub").textContent = g ? x.cat + (x.alias ? " · 又名 " + x.alias.split(",").slice(0, 4).join("、") : "") : x.kind === "e" ? (x.src === "外食估算" ? "外食估算（用衛福部食材推算，各店會有差異）" : x.src) : x.kind === "b" ? `條碼 ${x.code} · ${BC_SRC[x.src] || ""}` : "我的食物";
+  $("#amtSub").textContent = g && x.store ? x.src : g ? x.cat + (x.alias ? " · 又名 " + x.alias.split(",").slice(0, 4).join("、") : "") : x.kind === "e" ? (x.src === "外食估算" ? "外食估算（用衛福部食材推算，各店會有差異）" : x.src) : x.kind === "b" ? `條碼 ${x.code} · ${BC_SRC[x.src] || ""}` : "我的食物";
   $("#amtUnit").textContent = g ? "g" : "份";
   $("#amtLab").textContent = g ? "吃了多少（克）" : x.kind === "b" ? (x.grams ? `吃了幾份（每份 ${r1(x.grams)} g）` : "吃了幾份") : `吃了幾份（1 份 = ${x.serving}${x.kind === "e" && x.grams ? `，約 ${x.grams} g` : ""}）`;
   const rec = recentFoods.find(r => r.food_ref === x.ref);
@@ -2494,7 +2502,7 @@ function openAmt(x, log){
   $("#amtReport").classList.toggle("hide", x.kind !== "b");
   $("#amtFav").classList.toggle("on", foodFavs.has(x.ref));
   $("#amtErr").textContent = "";
-  $("#amtPer").textContent = g ? `每 100 g：${x.kcal} kcal、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g${x.unitG ? `。1 份約 ${x.unitG} g（衛福部資料的每單位重量）` : ""}`
+  $("#amtPer").textContent = g ? `每 100 g：${x.kcal} kcal、蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g${x.unitG ? `。1 份約 ${x.unitG} g${x.store ? "（包裝上的每份）" : "（衛福部資料的每單位重量）"}` : ""}`
                                : `每份（${x.kind === "b" ? (x.grams ? r1(x.grams) + " g" : "1 份") : x.serving}${x.kind === "e" && x.grams ? `，約 ${x.grams} g` : ""}）：${x.kcal} kcal、` + (x.kind === "e" && /只公布熱量/.test(x.src || "") ? "官網只公布熱量，所以蛋白質、碳水、脂肪記 0" : `蛋白質 ${x.p} g、碳水 ${x.c} g、脂肪 ${x.f} g${x.pack > 1 ? `；一包 ${r1(x.pack)} 份` : ""}`);
   updAmt();
   $("#amtSheet").classList.remove("hide"); $("#amtSheet").scrollTop = 0;
