@@ -22,6 +22,9 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--fg);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100dvh}
+html{overscroll-behavior:none}
+/* 主畫面自己捲動，整頁不捲，iPhone 底部選單才不會飄走 */
+#app:not(.hide){position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 button,input,select{font:inherit;color:inherit}
 .hide{display:none!important}
 
@@ -1104,7 +1107,8 @@ const ACT = {"1.2":"久坐","1.375":"常走動","1.55":"站立工作"};
 const GOAL = {cut:["減脂",-400],maintain:["維持",0],bulk:["增肌",250]};
 let user = null, profile = null;
 
-function show(id){ ["loading","login","setup","app"].forEach(x=>$("#"+x).classList.toggle("hide", x!==id)); scrollTo(0,0); }
+function toTop(){ scrollTo(0,0); const a = $("#app"); if (a) a.scrollTop = 0; }
+function show(id){ ["loading","login","setup","app"].forEach(x=>$("#"+x).classList.toggle("hide", x!==id)); toTop(); }
 
 // 熱量計算（Mifflin-St Jeor）；體重用最近 30 天平均，3 個月內有 InBody 就用 InBody 的基礎代謝
 let bodyLogs = null, ibScans = null;
@@ -1194,7 +1198,7 @@ $("#saveBtn").onclick = async () => {
 function goTab(name){
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x.dataset.go === name));
   document.querySelectorAll("#app .page").forEach(pg => pg.classList.toggle("hide", pg.dataset.tab !== name));
-  scrollTo(0,0);
+  toTop();
   if (name === "food") loadFoodDay();
   if (name === "me" && aiStatus && aiStatus.isAdmin) loadAdminUsage();
   if (name === "me") loadPush();
