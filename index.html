@@ -2135,7 +2135,7 @@ let addMeal = "breakfast", addCount = 0, amtCtx = null, manCtx = null, fdLimit =
 function loadFoods(){
   return foodsP || (foodsP = fetch("foods.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     FOODS = d.foods.map(a => ({ ref:"t:"+a[0], kind:"t", name:a[1], alias:a[2], cat:d.cats[a[3]], kcal:a[4], p:a[5], c:a[6], f:a[7], unitG:a[9] }));
-    return fetch("eatout.json?v=3").then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })).then(e => {
+    return fetch("eatout.json?v=4").then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })).then(e => {
       const eat = e.items.map(a => ({ ref:"e:"+a[0], kind:"e", name:a[1], cat:a[2], serving:a[3], grams:a[4], kcal:a[5], p:a[6], c:a[7], f:a[8], src:a[9], alias:(a[2] === "7-11" || a[2] === "全家") ? a[2] + (a[2] === "7-11" ? ",711,小七,統一超商" : ",全家便利商店,familymart") + ",便利商店,超商" : undefined }));
       FOODS = eat.concat(FOODS);
     }).then(() => fetch("drinks.json?v=1").then(r => r.ok ? r.json() : { shops:[], items:[] }).catch(() => ({ shops:[], items:[] }))).then(dj => {
@@ -2312,21 +2312,21 @@ function foodRow(x, last){
 // 搜尋欄下：★最愛｜自訂，接著一排分類圖示（像外送 App），點了分類下面再出現小分類（像訓練的「胸 → 上胸」）
 // 沒點分類時，列出你在這一餐常吃的；點了分類，你常吃的排最前面
 const MEAL_STARTER = {
-  breakfast: ["e:E043","e:E039","e:E040","t:R5000101","e:E055","e:E054","e:E050","e:E046","e:E085","e:E084","t:K0112101","t:L01021","t:D08001","e:E091","e:E092"],
+  breakfast: ["e:M021","e:M001","e:M014","e:M022","e:M050","e:L029","e:L022","e:E085","e:E084","t:K0112101","t:L01021","t:D08001","e:E091","e:E092"],
   lunch:     ["e:E001","e:E002","e:E010","e:E009","e:E021","e:E024","e:E027","e:E053","e:E083","e:E086","t:A0550601","t:I0402402"],
   dinner:    ["t:A0550601","t:I0402402","e:E001","e:E005","e:E013","e:E022","e:E067","e:E068","e:E079","e:E081","e:E083","e:E053"],
   snack:     ["t:D08001","t:B0400401","t:K0111101","t:K0112101","t:L01021","t:R5000101","e:E093","e:E094","e:E097","e:E060","e:E061","e:E092"],
 };
 const FD_TABS = [["fav","★ 最愛"], ["mine","自訂"]];
-const FD_CATS = [["早餐","🍳"],["便利商店","🏪"],["便當","🍱"],["麵類","🍜"],["小吃","🥟"],["速食","🍔"],["健康餐","🥗"],["飲料","🧋"],["甜點零食","🍰"],["原食材","🥩"]];
+const FD_CATS = [["早餐店","🍳"],["便利商店","🏪"],["便當","🍱"],["麵類","🍜"],["小吃","🥟"],["速食","🍔"],["健康餐","🥗"],["飲料","🧋"],["甜點零食","🍰"],["原食材","🥩"]];
 const FD_CAT_E = Object.fromEntries(FD_CATS);
 const SUB_ORDER = {
-  早餐:["早餐店","便利商店"], 便利商店:["7-11","全家","估算"], 便當:["雞肉","豬肉","牛肉","海鮮","其他"],
+  早餐店:["麥味登","早安美芝城","拉亞漢堡","Q Burger"], 便利商店:["7-11","全家","估算"], 便當:["雞肉","豬肉","牛肉","海鮮","其他"],
   麵類:["湯麵","乾麵","義大利麵"], 小吃:["炸物","湯羹","鍋物","其他"], 速食:["麥當勞","摩斯","肯德基"], 健康餐:["沙拉"],
   飲料:["一般飲料"], 甜點零食:["甜品","糕餅點心"],
   原食材:["好市多","全聯","萬家福","肉類","蛋類","魚貝類","豆類","乳品類","穀物類","澱粉類","蔬菜類","水果類","菇類","藻類","堅果及種子類","油脂類","調味料及香辛料類","糖類","加工調理食品及其他類"],
 };
-const CVS = new Set(["7-11","全家"]);
+const CVS = new Set(["7-11","全家"]), BF_CHAINS = new Set(["麥味登","早安美芝城","拉亞漢堡","Q Burger"]);
 const cvsSub = n => /三明治|土司|(?<!米)堡/.test(n) ? "三明治" : /飯糰|手卷|握便當|壽司|米堡/.test(n) ? "飯糰手卷" : /沙拉/.test(n) ? "沙拉" : /麵/.test(n) ? "麵"
   : /蛋餅|粥/.test(n) ? "其他" : /便當|餐|飯|丼|盒/.test(n) ? "便當餐盒" : /雞胸|蛋白棒|茶葉蛋|溫泉蛋|半熟蛋|玉子/.test(n) ? "雞胸・蛋" : "其他";
 const meatSub = n => /牛/.test(n) ? "牛肉" : /魚|蝦|鰻|蛤|海鮮|壽司|鮭|鮪/.test(n) ? "海鮮" : /雞|親子|腿丁/.test(n) ? "雞肉" : /豬|排骨|控肉|燒肉|叉燒|滷肉|滷排|香腸|肉絲/.test(n) ? "豬肉" : "其他";
@@ -2341,13 +2341,12 @@ function foodCats(x){
   const n = x.name, c = x.cat;
   if (CVS.has(c) || /^超商/.test(n)) {
     const s = cvsSub(n), out = [["便利商店", CVS.has(c) ? c : "估算"]];
-    if (s === "飯糰手卷" || s === "三明治" || /蛋餅|溫泉蛋|半熟蛋|茶葉蛋|優格|高蛋白奶/.test(n)) out.push(["早餐", "便利商店"]);
     if (s === "便當餐盒") out.push(["便當", meatSub(n)]);
     if (s === "麵") out.push(["麵類", noodleSub(n)]);
     if (s === "沙拉") out.push(["健康餐", "沙拉"]);
     return out;
   }
-  if (c === "早餐店") return [["早餐", "早餐店"]];
+  if (BF_CHAINS.has(c)) return [["早餐店", c]];
   if (c === "便當飯類") return [["便當", meatSub(n)]];
   if (c === "麵類") return [["麵類", noodleSub(n)]];
   if (c === "麥當勞" || c === "摩斯" || c === "肯德基") return [["速食", c]];
@@ -2390,9 +2389,10 @@ function catPrefs(){
   const names = FD_CATS.map(c => c[0]);
   let p = profile && profile.food_cats;
   if (!p) { try { p = JSON.parse(localStorage.getItem(catKey()) || "null"); } catch(e) { p = null; } }
-  const ord = (p && Array.isArray(p.order) ? p.order : []).filter((n, i, a) => names.includes(n) && a.indexOf(n) === i);
+  const ren = n => n === "早餐" ? "早餐店" : n;
+  const ord = (p && Array.isArray(p.order) ? p.order.map(ren) : []).filter((n, i, a) => names.includes(n) && a.indexOf(n) === i);
   names.forEach(n => { if (!ord.includes(n)) ord.push(n); });
-  return { ord, hid: new Set((p && Array.isArray(p.hidden) ? p.hidden : []).filter(n => names.includes(n))) };
+  return { ord, hid: new Set((p && Array.isArray(p.hidden) ? p.hidden.map(ren) : []).filter(n => names.includes(n))) };
 }
 let catDraft = null;
 function openCatSheet(){ const { ord, hid } = catPrefs(); catDraft = { ord, hid }; $("#catErr").textContent = ""; renderCatList(); $("#catSheet").classList.remove("hide"); $("#catSheet").scrollTop = 0; }
