@@ -2370,7 +2370,10 @@ function renderFdTabs(show){
   $("#fdTabs").innerHTML = FD_TABS.map(([k, n]) => `<button type="button" data-t="${k}"${k === fdTab ? ' class="on"' : ""}>${n}</button>`).join("");
   $("#fdCats").classList.toggle("hide", !show);
   const { ord, hid } = catPrefs();
-  $("#fdCats").innerHTML = ord.filter(n => !hid.has(n)).map(n => `<button type="button" data-c="${n}"${n === fdCat ? ' class="on"' : ""}><span aria-hidden="true">${FD_CAT_E[n]}</span><b>${n}</b></button>`).join("")
+  // 早餐店只在早餐、午餐出現；晚餐、點心不顯示（打字搜尋還是找得到）
+  const off = n => hid.has(n) || (n === "早餐店" && (addMeal === "dinner" || addMeal === "snack"));
+  if (fdCat && off(fdCat)) { fdCat = null; fdSub = null; }
+  $("#fdCats").innerHTML = ord.filter(n => !off(n)).map(n => `<button type="button" data-c="${n}"${n === fdCat ? ' class="on"' : ""}><span aria-hidden="true">${FD_CAT_E[n]}</span><b>${n}</b></button>`).join("")
     + `<button type="button" class="cat-edit" data-edit="1"><span aria-hidden="true">✏️</span><b>排序</b></button>`;
   const subs = fdCat ? catSubs(fdCat) : [];
   $("#fdSubs").classList.toggle("hide", !show || subs.length < 2);
