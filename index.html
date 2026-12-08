@@ -259,6 +259,8 @@ button,input,select{font:inherit;color:inherit}
 .btn.sm{min-height:40px;font-size:15px;border-radius:12px;width:auto;padding:0 14px}
 #ibBtns .btn.sm{width:100%}
 #bwStats{margin-top:4px}
+#hkStats button{background:var(--bg);border-radius:14px;padding:10px;border:0;text-align:left;cursor:pointer;color:var(--fg);box-shadow:inset 0 0 0 2px var(--line)}
+#hkStats small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
 #bwStats button{background:var(--bg);border-radius:14px;padding:10px;border:0;text-align:left;cursor:pointer;color:var(--fg);box-shadow:inset 0 0 0 2px var(--line)}
 .cmp small{font-size:11px}
 .chart .goal{stroke:var(--olive-d);stroke-width:1.5;stroke-dasharray:5 4}
@@ -818,6 +820,13 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
       <details class="mine-table" id="bwList"><summary>看全部紀錄（點一筆可以改）</summary><div id="bwRows"></div></details>
       <p class="muted" style="margin-top:8px;font-size:12px">每天熱量、喝水、運動消耗都用「最近 30 天平均體重」算，比較不會因為一天水腫就跳動。</p>
     </div>
+    <div class="card" id="hkCard">
+      <div class="ws-h"><h3>步數與活動</h3><button type="button" class="btn sm hide" id="hkSync">同步</button></div>
+      <div class="mine-stats" id="hkStats"></div>
+      <div class="chips" id="hkMetric"><button data-k="steps" class="on">步數</button><button data-k="kcal">活動消耗</button></div>
+      <div class="chart" id="hkChart"></div>
+      <p class="muted" id="hkHint" style="margin-top:8px;font-size:12px"></p>
+    </div>
     <div class="card" id="ibCard">
       <div class="ws-h"><h3>InBody</h3></div>
       <div class="two" id="ibBtns"><button type="button" class="btn sm" id="ibPhoto">拍結果單</button><button type="button" class="btn sm ghost" id="ibManual">手動輸入</button></div>
@@ -1129,8 +1138,27 @@ const fmt = n => Number(n).toLocaleString("en-US");
 const complete = p => p && p.sex && p.birth_year && p.height_cm && p.weight_kg;
 
 // ── 登入 ──
+// 在 Kcal Killer iPhone App 裡：Google 不讓 App 內嵌網頁登入，改請 App 跳出 iPhone 內建的登入視窗
+const APP_AUTH = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kkAuth;
+async function appLogin(){
+  const { data, error } = await sb.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: "kcalkiller://auth", skipBrowserRedirect: true, queryParams:{ prompt:"select_account" } }
+  });
+  if (error) throw error;
+  let back;
+  try { back = await APP_AUTH.postMessage({ cmd:"login", url:data.url }); }
+  catch (e) { if (/canceled/.test(e.message || e)) return; throw e; }
+  const u = new URL(back), q = new URLSearchParams(u.search), h = new URLSearchParams(u.hash.slice(1));
+  const err = q.get("error_description") || h.get("error_description");
+  if (err) throw new Error(err);
+  if (q.get("code")) { const { error: e } = await sb.auth.exchangeCodeForSession(q.get("code")); if (e) throw e; return; }
+  if (h.get("access_token")) { const { error: e } = await sb.auth.setSession({ access_token:h.get("access_token"), refresh_token:h.get("refresh_token") }); if (e) throw e; return; }
+  throw new Error("沒有拿到登入資料");
+}
 $("#googleBtn").onclick = async () => {
   $("#loginErr").textContent = "";
+  if (APP_AUTH) { try { await appLogin(); } catch (e) { $("#loginErr").textContent = "登入失敗：" + (e.message || e); } return; }
   const { error } = await sb.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: location.origin + location.pathname, queryParams:{ prompt:"select_account" } }
@@ -1211,8 +1239,9 @@ function renderApp(){
   $("#todayDate").textContent = `${d.getMonth()+1}/${d.getDate()} 週${wk}`;
   $("#hello").textContent = `${p.display_name || "你好"}，今天也來練吧`;
   const off = GOAL[p.goal][1];
-  $("#targetKcal").textContent = fmt(c.target + trainKcalToday);
-  $("#targetNote").innerHTML = `<span class="pill">${GOAL[p.goal][0]}</span>　日常 ${fmt(c.tdee)}${trainKcalToday ? "＋訓練 "+fmt(trainKcalToday) : ""}${off ? (off>0?"＋":"－")+Math.abs(off) : ""}`;
+  const bn = dayBurn(null, trainKcalToday), useHk = bn.hk && bn.kcal > c.tdee + trainKcalToday;
+  $("#targetKcal").textContent = fmt(bn.kcal + off);
+  $("#targetNote").innerHTML = `<span class="pill">${GOAL[p.goal][0]}</span>　` + (useHk ? `基礎 ${fmt(c.bmr)}＋Apple 活動 ${fmt(bn.act)}` : `日常 ${fmt(c.tdee)}${trainKcalToday ? "＋訓練 "+fmt(trainKcalToday) : ""}`) + `${off ? (off>0?"＋":"－")+Math.abs(off) : ""}`;
   $("#sTrain").textContent = fmt(trainKcalToday);
   $("#sBmr").textContent = fmt(c.bmr);
   $("#restVal").textContent = (p.rest_seconds||90) + " 秒";
@@ -1359,7 +1388,7 @@ const restSec = () => profile.rest_seconds || 90;
 
 function afterLogin(){
   loadToday();
-  fdDay = isoDay(new Date()); loadFoodDay(); loadAiStatus(); loadWS(fdDay); loadBody();
+  fdDay = isoDay(new Date()); loadFoodDay(); loadAiStatus(); loadWS(fdDay); loadBody(); loadHealth().then(() => hkSync());
   if (location.hash === "#me" || location.hash === "#body") { const t = location.hash.slice(1); history.replaceState(null, "", location.pathname); goTab(t); }
   const d = loadDraft();
   if (d && d.wo) {
@@ -1736,7 +1765,8 @@ async function loadToday(){
   $("#todayTrain").innerHTML = list.length ? `<div class="card"><h3>今天的訓練</h3>${list.map(w => `<div class="kv"><span>${esc(w.title || "重訓")} · ${mmss((new Date(w.ended_at) - new Date(w.started_at)) / 1000)}</span><b>${woStat(w)}</b></div>`).join("")}</div>` : "";
 }
 // 一次訓練的摘要：只有有氧就不顯示組數和 kg
-const woStat = w => { const c = Number(w.cardio_min) || 0, parts = [];
+const woStat = w => { if (w.hk_id) return `Apple 手錶 · ${Math.round((new Date(w.ended_at) - new Date(w.started_at)) / 60000)} 分鐘${w.note ? " · " + esc(w.note) : ""}`;
+  const c = Number(w.cardio_min) || 0, parts = [];
   if (Number(w.volume_kg) > 0 || !c) parts.push(`${w.sets_done} 組`, `${fmt(w.volume_kg)} kg`); if (c) parts.push(`有氧 ${fmtW(c)} 分`); return parts.join(" · "); };
 const dLabel = iso => { const d = new Date(iso); return `${d.getMonth()+1}/${d.getDate()} 週${"日一二三四五六"[d.getDay()]} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
 // 訓練頁「今天卡」：跟著日期條選的日子變
@@ -1791,11 +1821,11 @@ async function openHist(id){
   (data || []).forEach(r => { let g = groups.find(x => x.k === r.ex_order); if (!g) groups.push(g = { k:r.ex_order, ex:r.exercise_id, sets:[] }); g.sets.push(r); });
   $("#histBody").innerHTML = `<div class="card">
       <div class="kv"><span>時間</span><b>${dLabel(w.started_at)}，${mmss((new Date(w.ended_at) - new Date(w.started_at)) / 1000)}</b></div>
-      <div class="kv"><span>完成組數</span><b>${w.sets_done} 組</b></div>
-      ${!Number(w.volume_kg) && Number(w.cardio_min) ? "" : `<div class="kv"><span>總訓練量</span><b>${fmt(w.volume_kg)} kg</b></div>`}
+      ${w.hk_id ? `<div class="kv"><span>來源</span><b>Apple 健康（手錶）</b></div>` : `<div class="kv"><span>完成組數</span><b>${w.sets_done} 組</b></div>`}
+      ${w.hk_id || (!Number(w.volume_kg) && Number(w.cardio_min)) ? "" : `<div class="kv"><span>總訓練量</span><b>${fmt(w.volume_kg)} kg</b></div>`}
       ${Number(w.cardio_min) ? `<div class="kv"><span>有氧</span><b>${fmtW(w.cardio_min)} 分鐘</b></div>` : ""}
       <div class="kv"><span>消耗</span><b>${fmt(w.kcal_watch ?? w.kcal_est ?? 0)} kcal${w.kcal_watch ? "（手錶）" : "（估算）"}</b></div>
-      ${w.note ? `<div class="kv"><span>備註</span><b>${esc(w.note)}</b></div>` : ""}
+      ${w.note && !w.hk_id ? `<div class="kv"><span>備註</span><b>${esc(w.note)}</b></div>` : ""}
     </div>
     <div class="card">${groups.map(g => `<div class="hb-ex"><b>${esc((EXMAP[g.ex] || {}).n || "已刪除的動作")}</b><div>${g.sets.map(s => setText(g.ex, s)).join("　")}</div></div>`).join("")}</div>`;
 };
@@ -2195,13 +2225,21 @@ async function ensureFoodData(){
 
 // 目標：熱量跟今天頁一樣；蛋白質 每公斤 減脂 2.0／維持 1.6／增肌 1.8 g；脂肪 25% 熱量；剩下給碳水
 function macroTarget(){ return Math.round(curW() * ({ cut:2.0, maintain:1.6, bulk:1.8 }[profile.goal] || 1.6)); }
-function dayTarget(trainKcal){
-  const kcal = calc(profile).target + (trainKcal || 0), p = macroTarget(), f = Math.round(kcal * 0.25 / 9);
+// 一天的消耗：有 Apple 健康活動消耗 → 基礎代謝＋活動消耗（已包含運動，不再加訓練估算）；
+// 今天還沒過完，取「實際」和「估算」比較大的，早上才不會目標太低。沒有資料的日子照舊用估算。
+function dayBurn(day, trainKcal){
+  const c = calc(profile), est = c.tdee + (trainKcal || 0), h = hkDays[day || isoDay(new Date())];
+  if (!h || !(h.kcal > 0)) return { kcal:est, hk:false };
+  const act = c.bmr + Math.round(h.kcal);
+  return { kcal: day && day !== isoDay(new Date()) ? act : Math.max(act, est), hk:true, act:Math.round(h.kcal) };
+}
+function dayTarget(trainKcal, day){
+  const kcal = dayBurn(day, trainKcal).kcal + GOAL[profile.goal][1], p = macroTarget(), f = Math.round(kcal * 0.25 / 9);
   return { kcal, p, f, c: Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4)) };
 }
 const sumLogs = list => list.reduce((a, x) => ({ kcal:a.kcal + Number(x.kcal), p:a.p + Number(x.protein), c:a.c + Number(x.carbs), f:a.f + Number(x.fat) }), { kcal:0, p:0, c:0, f:0 });
-function sumCardHtml(list, trainKcal, title){
-  const t = dayTarget(trainKcal), s = sumLogs(list), left = Math.round(t.kcal - s.kcal);
+function sumCardHtml(list, trainKcal, title, day){
+  const t = dayTarget(trainKcal, day), s = sumLogs(list), left = Math.round(t.kcal - s.kcal);
   const pct = v => Math.min(100, Math.round(v * 100)) + "%";
   const m = (lab, v, tg, col) => `<div class="macro"><span>${lab}</span><b>${Math.round(v)}<small> / ${tg} g</small></b><div class="mb"><i style="width:${pct(tg ? v / tg : 0)};background:${col}"></i></div></div>`;
   return `${title ? `<h3>${title}</h3>` : ""}<div class="eat"><div><div class="muted">吃了</div><div class="big"><b>${fmt(Math.round(s.kcal))}</b><span>/ ${fmt(t.kcal)} kcal</span></div></div>
@@ -2237,7 +2275,7 @@ const amtLabel = x => x.unit === "g" ? `${r1(x.amount)} g` : `${r1(x.amount)} �
 function renderFood(){
   const today = isoDay(new Date()), isToday = fdDay === today, d = new Date(fdDay + "T00:00");
   renderStrip("fd"); stripMark("fd", fdDay, fdLogs.length > 0);
-  $("#fdSum").innerHTML = sumCardHtml(fdLogs, isToday ? trainKcalToday : fdTrainKcal) + (!isToday && fdTrainKcal ? `<p class="muted" style="margin-top:10px">這天有訓練，目標已加上訓練消耗 ${fmt(fdTrainKcal)} kcal</p>` : "");
+  $("#fdSum").innerHTML = sumCardHtml(fdLogs, isToday ? trainKcalToday : fdTrainKcal, "", fdDay) + (!isToday && fdTrainKcal && !(hkDays[fdDay] && hkDays[fdDay].kcal > 0) ? `<p class="muted" style="margin-top:10px">這天有訓練，目標已加上訓練消耗 ${fmt(fdTrainKcal)} kcal</p>` : "");
   $("#fdMeals").innerHTML = MEALS.map(([k, n]) => {
     const items = fdLogs.filter(x => x.meal === k), s = sumLogs(items), prevItems = fdPrevLogs.filter(x => x.meal === k);
     return `<div class="card"><div class="meal-h"><b>${n}</b><span>${items.length ? `${fmt(Math.round(s.kcal))} kcal · 蛋白質 ${Math.round(s.p)} g` : ""}</span></div>
@@ -3598,6 +3636,77 @@ $("#pushOff").onclick = async () => {
   await aiFetch("/push/unsubscribe", { method:"POST", body:"{}" }).catch(() => {});
   setPushLocal(false); loadPush();
 };
+
+// ── Apple 健康 ──
+// 只有在 Kcal Killer iPhone App 裡打開才讀得到（App 提供 kkHealth）；網站版只看已經同步到資料庫的資料。
+const HK = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kkHealth;
+let hkDays = {}, hkK = "steps", hkBusy = false, hkMsg = "", hkLast = 0;
+const HK_TYPES = {37:"跑步",52:"走路",13:"騎車",46:"游泳",50:"重訓",20:"功能性訓練",24:"健行",35:"划船",16:"滑步機",63:"HIIT",57:"瑜伽",66:"皮拉提斯",73:"混合有氧",59:"核心訓練",44:"爬樓梯",68:"爬樓梯",64:"跳繩",11:"交叉訓練",8:"拳擊",65:"踢拳",14:"跳舞",77:"有氧舞蹈",6:"籃球",41:"足球",48:"網球",4:"羽球",47:"桌球",51:"排球",79:"匹克球",9:"攀岩",62:"伸展",80:"緩和",29:"身心訓練",72:"太極",3000:"其他運動"};
+const hkErrText = m => /health_days|hk_id/.test(m || "") ? "資料庫還沒有 Apple 健康的欄位（Supabase 012 還沒跑）" : m;
+async function loadHealth(){
+  const { data, error } = await sb.from("health_days").select("day,active_kcal,steps").gte("day", daysAgo(90)).order("day");
+  if (error) { hkMsg = hkErrText(error.message); renderHealth(); return; }
+  hkDays = {}; (data || []).forEach(r => hkDays[r.day] = { kcal: nv(r.active_kcal), steps: nv(r.steps) });
+  renderHealth(); if (profile) { renderApp(); renderFood(); }
+}
+// 從 App 拿 Apple 健康資料 → 存到資料庫。第一次抓 30 天，之後從上次同步的前 2 天開始抓
+async function hkSync(force){
+  if (!HK || hkBusy || !user) return;
+  if (!force && Date.now() - hkLast < 10 * 60 * 1000) return;
+  hkBusy = true; hkMsg = "同步中…"; renderHealth();
+  try {
+    const a = await HK.postMessage({ cmd:"auth" });
+    if (!a || !a.ok) throw new Error((a && a.error) || "沒有拿到 Apple 健康權限");
+    const key = "kk_hk_from_" + user.id, from = force ? daysAgo(29) : (localStorage.getItem(key) || daysAgo(29));
+    const days = await HK.postMessage({ cmd:"daily", from });
+    const rows = (days || []).filter(d => d.kcal > 0 || d.steps > 0).map(d => ({ day:d.day, active_kcal:Math.round(d.kcal), steps:Math.round(d.steps), updated_at:new Date().toISOString() }));
+    if (rows.length) { const { error } = await sb.from("health_days").upsert(rows, { onConflict:"user_id,day" }); if (error) throw new Error(hkErrText(error.message)); }
+    const wks = await HK.postMessage({ cmd:"workouts", from });
+    let added = 0;
+    if (wks && wks.length) {
+      const { data: had, error: e1 } = await sb.from("workouts").select("hk_id").in("hk_id", wks.map(w => w.id));
+      if (e1) throw new Error(hkErrText(e1.message));
+      const seen = new Set((had || []).map(x => x.hk_id));
+      const add = wks.filter(w => !seen.has(w.id) && (w.kcal > 0 || new Date(w.end) - new Date(w.start) >= 5 * 60000)).map(w => ({
+        started_at:w.start, ended_at:w.end, title:HK_TYPES[w.type] || "運動", hk_id:w.id,
+        kcal_watch:Math.round(w.kcal) || null, note: w.km ? (Math.round(w.km * 100) / 100) + " km" : null }));
+      if (add.length) { const { error: e2 } = await sb.from("workouts").insert(add); if (e2) throw new Error(hkErrText(e2.message)); added = add.length; }
+    }
+    localStorage.setItem(key, daysAgo(2)); hkLast = Date.now();
+    hkMsg = `剛剛同步了 Apple 健康${added ? `，新增 ${added} 筆手錶運動` : ""}`;
+    await loadHealth();
+    if (added) { loadToday(); loadHistory(); }
+  } catch (e) { hkMsg = "同步失敗：" + (e.message || e); renderHealth(); }
+  finally { hkBusy = false; renderHealth(); }
+}
+function renderHealth(){
+  if (!profile) return;
+  const today = isoDay(new Date()), t = hkDays[today] || {}, goal = profile.step_goal || 8000;
+  const last7 = [...Array(7)].map((_, i) => hkDays[daysAgo(i)]).filter(x => x && x.steps > 0);
+  const avg7 = last7.length ? Math.round(last7.reduce((a, x) => a + x.steps, 0) / last7.length) : null;
+  $("#hkStats").innerHTML = `
+    <button type="button" id="hkGoal"><span>今天步數</span><b>${t.steps != null ? fmt(t.steps) : "–"}</b><small>目標 ${fmt(goal)}（點這裡改）</small></button>
+    <div><span>今天活動消耗</span><b>${t.kcal != null ? fmt(Math.round(t.kcal)) : "–"}</b><small>kcal</small></div>
+    <div><span>7 天平均</span><b>${avg7 != null ? fmt(avg7) : "–"}</b><small>步</small></div>`;
+  $("#hkGoal").onclick = setStepGoal;
+  const pts = Object.keys(hkDays).sort().filter(d => d > daysAgo(30)).map(d => ({ t:dayT(d), v: hkK === "steps" ? hkDays[d].steps : Math.round(hkDays[d].kcal || 0) })).filter(p => p.v != null);
+  lineChart($("#hkChart"), pts, hkK === "steps" ? "步" : "kcal", { goal: hkK === "steps" ? goal : null, empty: HK ? "同步後就會出現曲線" : "還沒有資料" });
+  $("#hkSync").classList.toggle("hide", !HK); $("#hkSync").disabled = hkBusy;
+  $("#hkHint").textContent = hkMsg || (HK ? "打開 App 時會自動同步，有戴手錶的日子熱量目標會改用實際活動消耗。"
+    : "要在 Kcal Killer iPhone App 裡打開才會同步 Apple 健康，這裡會顯示已經同步過的資料。");
+}
+async function setStepGoal(){
+  const v = prompt("每天步數目標\n空白＝用預設 8000", profile.step_goal || "");
+  if (v === null) return;
+  const n = v.trim() === "" ? null : parseInt(v, 10);
+  if (n !== null && !(n >= 1000 && n <= 50000)) { alert("請輸入 1000～50000 之間的數字"); return; }
+  const { error } = await sb.from("profiles").update({ step_goal: n }).eq("id", user.id);
+  if (error) { alert("儲存失敗：" + hkErrText(error.message)); return; }
+  profile.step_goal = n; renderHealth();
+}
+$("#hkMetric").onclick = e => { const b = e.target.closest("button"); if (!b) return; hkK = b.dataset.k; $("#hkMetric").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderHealth(); };
+$("#hkSync").onclick = () => hkSync(true);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) hkSync(); });
 
 async function onSession(session){
   if (!session) { user = null; profile = null; show("login"); return; }
