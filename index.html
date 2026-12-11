@@ -2173,7 +2173,7 @@ let addMeal = "breakfast", addCount = 0, amtCtx = null, manCtx = null, fdLimit =
 function loadFoods(){
   return foodsP || (foodsP = fetch("foods.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     FOODS = d.foods.map(a => ({ ref:"t:"+a[0], kind:"t", name:a[1], alias:a[2], cat:d.cats[a[3]], kcal:a[4], p:a[5], c:a[6], f:a[7], unitG:a[9] }));
-    return fetch("eatout.json?v=7").then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })).then(e => {
+    return fetch("eatout.json?v=8").then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })).then(e => {
       const eat = e.items.map(a => ({ ref:"e:"+a[0], kind:"e", name:a[1], cat:a[2], serving:a[3], grams:a[4], kcal:a[5], p:a[6], c:a[7], f:a[8], src:a[9], alias:(a[2] === "7-11" || a[2] === "全家") ? a[2] + (a[2] === "7-11" ? ",711,小七,統一超商" : ",全家便利商店,familymart") + ",便利商店,超商" : undefined }));
       FOODS = eat.concat(FOODS);
     }).then(() => fetch("drinks.json?v=1").then(r => r.ok ? r.json() : { shops:[], items:[] }).catch(() => ({ shops:[], items:[] }))).then(dj => {
