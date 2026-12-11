@@ -723,6 +723,10 @@ button.cal-d{cursor:pointer}button.cal-d:disabled{opacity:.3;cursor:default}
       <div id="scanMiss" class="card hide">
         <h3>共用條碼表和國外資料庫都找不到</h3>
         <p class="muted" style="margin-bottom:12px">新增一次，之後大家掃到同一個商品就查得到。</p>
+        <h3 style="font-size:15px;margin-bottom:6px">是 7-11／全家的鮮食嗎？</h3>
+        <input id="scanPickQ" class="inp" type="search" placeholder="打商品名稱，例如：雞腿便當、肉醬麵" autocomplete="off" style="width:100%;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:0 12px;font-size:15px;font-weight:600">
+        <div id="scanPick" style="margin-top:8px"></div>
+        <p class="muted" style="margin:6px 0 12px;font-size:12px">點選後會把這個條碼記住，下次掃就直接有。找不到再用下面的方式。</p>
         <button class="btn" id="scanAiBtn">拍營養標示（AI 讀）</button>
         <button class="btn ghost" id="scanManBtn" style="margin-top:10px">照營養標示手動輸入</button>
         <input type="file" id="scanFile" accept="image/*" hidden>
@@ -2169,7 +2173,7 @@ let addMeal = "breakfast", addCount = 0, amtCtx = null, manCtx = null, fdLimit =
 function loadFoods(){
   return foodsP || (foodsP = fetch("foods.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     FOODS = d.foods.map(a => ({ ref:"t:"+a[0], kind:"t", name:a[1], alias:a[2], cat:d.cats[a[3]], kcal:a[4], p:a[5], c:a[6], f:a[7], unitG:a[9] }));
-    return fetch("eatout.json?v=5").then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })).then(e => {
+    return fetch("eatout.json?v=6").then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })).then(e => {
       const eat = e.items.map(a => ({ ref:"e:"+a[0], kind:"e", name:a[1], cat:a[2], serving:a[3], grams:a[4], kcal:a[5], p:a[6], c:a[7], f:a[8], src:a[9], alias:(a[2] === "7-11" || a[2] === "全家") ? a[2] + (a[2] === "7-11" ? ",711,小七,統一超商" : ",全家便利商店,familymart") + ",便利商店,超商" : undefined }));
       FOODS = eat.concat(FOODS);
     }).then(() => fetch("drinks.json?v=1").then(r => r.ok ? r.json() : { shops:[], items:[] }).catch(() => ({ shops:[], items:[] }))).then(dj => {
@@ -3224,6 +3228,7 @@ async function lookupCode(code){
     $("#scanMsg").textContent = `條碼 ${code}`;
     const ai = aiStatus && aiStatus.allowed && aiStatus.monthOk && aiStatus.remaining.photo > 0;
     $("#scanAiBtn").classList.toggle("hide", !ai);
+    $("#scanPickQ").value = ""; $("#scanPick").innerHTML = "";
     $("#scanMiss").classList.remove("hide");
   } catch(e) { $("#scanErr").textContent = "查詢失敗：" + e.message; scanBusy = false; }
 }
@@ -3267,6 +3272,32 @@ $("#scanFile").onchange = async () => {
   finally { $("#scanAiBtn").disabled = false; }
 };
 $("#scanManBtn").onclick = () => openBc(null);
+// 掃不到時：從 App 裡已有的 7-11／全家官方資料挑一個，把條碼綁上去（存進共用條碼表，下次大家掃到就有）
+const isCvs = x => x.kind === "e" && (x.cat === "7-11" || x.cat === "全家");
+let scanPickT = 0;
+$("#scanPickQ").oninput = () => { clearTimeout(scanPickT); scanPickT = setTimeout(renderScanPick, 200); };
+async function renderScanPick(){
+  const q = $("#scanPickQ").value.trim(), box = $("#scanPick");
+  if (!q) { box.innerHTML = ""; return; }
+  try { await loadFoods(); } catch(e) { box.innerHTML = `<p class="err">商品資料載入失敗，請稍後再試</p>`; return; }
+  const list = searchFoods(q).filter(isCvs).slice(0, 8);
+  box.innerHTML = list.length ? list.map(x => foodRow(x)).join("") : `<p class="muted">7-11／全家資料裡找不到「${esc(q)}」，換個關鍵字，或用下面的方式新增。</p>`;
+}
+$("#scanPick").addEventListener("click", async e => {
+  const b = e.target.closest("[data-ref]"); if (!b) return;
+  const x = FOODMAP[b.dataset.ref]; if (!x || !scanCodeNow) return;
+  if (!confirm(`把條碼 ${scanCodeNow} 記成「${x.cat} ${x.name}」？\n之後掃到這個條碼都會用這筆資料。`)) return;
+  const row = { code: scanCodeNow, name: `${x.cat} ${x.name}`.slice(0, 60), serving_g: x.grams ? r1(x.grams) : null, servings_per_pack: 1,
+    kcal: r1(x.kcal), protein: r1(x.p), carbs: r1(x.c), fat: r1(x.f), source: "manual" };
+  $("#scanErr").textContent = "";
+  const { data, error } = await sb.from("barcodes").insert(row).select().single();
+  if (error) {
+    const { data: again } = await sb.from("barcodes").select("*").eq("code", scanCodeNow).maybeSingle();
+    if (again) { gotBarcode(again); return; }
+    $("#scanErr").textContent = "存進共用條碼表失敗：" + error.message; return;
+  }
+  gotBarcode(data);
+});
 function openBc(row){
   bcEdit = row;
   $("#bcTitle").textContent = row ? "修改共用條碼" : "新增條碼商品";
